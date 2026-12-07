@@ -2,8 +2,10 @@
 
 **Status:** canonical (Rosetta + consumer orgs)
 **Merge authority for human-Approved Addi PRs:** GitHub Actions workflow
-`Addi merge on Approve` (`.github/workflows/addi-merge-on-approve.yml`),
-acting as the org Addi GitHub App.
+`Addi merge on Approve` (`.github/workflows/addi-merge-on-approve.yml`)
+when that workflow is **active** and `ADDI_MERGE_ON_APPROVE=true`. An
+explicitly disabled workflow is a local `gh` merge as Addi. Unknown
+workflow state is not disabled.
 
 This document reconciles overlapping PR automation so agents and humans know
 which path owns what.
@@ -12,11 +14,14 @@ which path owns what.
 
 | Situation                                                                 | Owner                          | Mechanism                                                                       |
 | ------------------------------------------------------------------------- | ------------------------------ | ------------------------------------------------------------------------------- |
-| Human **Approves** an **Addi-authored** topic PR; checks green; mergeable | **GHA (gold)**                 | `addi-merge-on-approve.yml` merges as Addi                                      |
-| Same, and the PR touches `specs/**/phase-*-spec.md` still `status: Draft` | **GHA (gold)**                 | Before merge, flip script pushes `Draft → Approved` as Addi (DCO, conventional) |
-| Same, after merge of a PR that touched `specs/**/phase-*-spec.md`         | **GHA (gold)**                 | Emit `repository_dispatch` type `sdlc-run-launch` (exactly once per merge SHA)  |
-| Same, but `mergeable=CONFLICTING`                                         | **GHA + Agent**                | GHA comments only (no force-merge). **Agent** merges/rebases onto base, pushes  |
-| Stacked PR (`pull.stack` set), Approved + mergeable                       | **GHA (gold)**                 | `PUT .../merge-async` with `merge_method=merge` (sync `gh pr merge` fails)      |
+| Human **Approves** an **Addi-authored** topic PR; checks green; mergeable; workflow `state` is `active` and `ADDI_MERGE_ON_APPROVE=true` | **GHA (gold)** | `addi-merge-on-approve.yml` merges as Addi. The watch does not `gh pr merge`. |
+| Same, but workflow `state` is `disabled_manually`, `disabled_inactivity`, or `disabled_fork` | **Agent / `pr-approve-watch`** | Local `gh pr merge` as Addi on the approval callback. Approving review `commit_id` equals current `headRefOid`, required checks green, review threads triaged. Do not re-enable, dispatch, or `--admin`. |
+| Workflow state unknown (lookup failed, missing workflow, empty, unrecognized, or `deleted`) and the variable is `true` or unknown | **Neither** | Unknown workflow state is not disabled. Do not local-merge. Report and stop. |
+| Variable confirmed not `true` (active or unknown workflow state) | **Agent / `pr-approve-watch`** | Legacy local `gh pr merge` as Addi. The job is off. Same head, required checks, review threads, and no `--admin`. |
+| Active workflow + variable `true`, and the PR touches `specs/**/phase-*-spec.md` still `status: Draft` | **GHA (gold)** | Before merge, flip script pushes `Draft → Approved` as Addi (DCO, conventional) |
+| Active workflow + variable `true`, after merge of a PR that touched `specs/**/phase-*-spec.md` | **GHA (gold)** | Emit `repository_dispatch` type `sdlc-run-launch` (exactly once per merge SHA) |
+| Active workflow + variable `true`, but `mergeable=CONFLICTING` | **GHA + Agent** | GHA comments only (no force-merge). **Agent** merges/rebases onto base, pushes |
+| Stacked PR (`pull.stack` set), Approved + mergeable, workflow active and variable `true` | **GHA (gold)** | `PUT .../merge-async` with `merge_method=merge` (sync `gh pr merge` fails) |
 | Stack blocked because a **lower** PR is CONFLICTING                       | **Agent / human**              | Fix bottom-up; GHA comments only — does not auto-resolve conflicts              |
 | Human **Requests changes**                                                | **Agent / `pr-approve-watch`** | Fix, push, reply; **do not merge** until Approve                                |
 | Review-comment triage (Copilot / human threads)                           | **Agent / `pr-approve-watch`** | Reply + resolve; GHA does not triage comments                                   |
@@ -29,9 +34,41 @@ which path owns what.
 
 | Old pattern                                                                   | New rule                                                                                                                   |
 | ----------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| IDE `pr-approve-watch` **merges** on Approve when GHA is enabled for the repo | **Do not merge from the watch.** Arm the watch for **Request changes** + **comment triage** only; let GHA merge on Approve |
+| IDE `pr-approve-watch` **merges** on Approve when the workflow is `active` and `ADDI_MERGE_ON_APPROVE=true` | **Do not merge from the watch.** GHA merges. An explicitly disabled workflow is the local Addi merge, not a reason to re-enable Actions. Unknown workflow state is not disabled. |
 | Relying only on `pull_request_review` Actions delivery                        | Treat as best-effort. Prefer App webhook → `repository_dispatch` (`addi-merge-on-approve`)                                 |
 | Ambient human `gh pr create` for agent work                                   | Forbidden — see authorship rules                                                                                           |
+
+## Disabled workflow fallback
+
+`ADDI_MERGE_ON_APPROVE=true` does not merge a PR when Actions will not run
+the workflow. Read state before choosing a merger:
+
+```bash
+gh api repos/{owner}/{repo}/actions/workflows/addi-merge-on-approve.yml --jq .state
+```
+
+| `state` | Meaning |
+| --- | --- |
+| `active` | Workflow can run. With the variable exactly `true`, GHA merges. |
+| `disabled_manually`, `disabled_inactivity`, `disabled_fork` | Explicitly disabled. Local `gh pr merge` as Addi on the approval callback. |
+| anything else, including a failed lookup and `deleted` | Unknown. Unknown workflow state is not disabled. |
+
+The variable is the repo `ADDI_MERGE_ON_APPROVE`, otherwise the org variable.
+Only the exact value `true` enables GHA. A failed lookup is unknown, not
+false. An explicitly disabled workflow still uses the local merge when the
+variable is `true` or unknown, because GHA will not run. Do not
+`gh workflow enable`, `workflow_dispatch`, or `repository_dispatch` to
+wake it, and do not pass `--admin`.
+
+Local merge (disabled workflow or variable confirmed not `true`):
+
+- Activate Addi. Do not merge with a human token.
+- An `APPROVED` review has `commit_id` equal to the current `headRefOid`.
+- Required status checks on that head are success. If the branch lists no
+  required checks, every `statusCheckRollup` check is success and none are
+  pending.
+- Review threads are triaged. Unresolved actionable threads block the merge.
+- Stacked PRs use a merge commit, never squash.
 
 Spike notes and historical troubleshooting remain in
 [`addi-merge-on-approve-spike.md`](./addi-merge-on-approve-spike.md).
@@ -180,5 +217,7 @@ Production Function URL: configure the consumer deployment endpoint.
 3. Deploy webhook bridge (`bun run deploy` in `addi-merge-webhook`); ensure org
    hooks for **Pull request reviews** point at `/webhook/{rosetta|consumer}`.
 4. Update agent rules via team-setup so `pr-approve-watch` does not merge when
-   GHA is enabled.
+   the workflow is active and `ADDI_MERGE_ON_APPROVE=true`. When the workflow
+   is explicitly disabled, the watch merges locally as Addi and does not
+   re-enable or dispatch it. Unknown workflow state is not disabled.
 5. Proof: Addi PR → Approve → merge as Addi without manual `workflow_dispatch`.

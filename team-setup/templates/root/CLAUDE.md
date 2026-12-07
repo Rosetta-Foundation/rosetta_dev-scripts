@@ -61,11 +61,17 @@ Accepted multi-task spec:
 ## PR Approve watch (proceed signal)
 
 When you open a PR that needs a human proceed (especially Addi / bot-authored
-PRs): follow **`pr-approve-watch`** — arm the background Approve watcher, wake
-on `AGENT_LOOP_WAKE_pr_approve`, triage review comments. If the repo enables
-**Addi merge on Approve** (GHA), do **not** merge from the agent — pull the
-default branch after GHA merges. Otherwise merge as Addi, then pull. Do **not**
-treat chat "approved" as the proceed signal. Slash: `/watch-pr-approve`. See
+PRs): follow **`pr-approve-watch`**. Arm the background watcher and triage
+review comments on wake. If `addi-merge-on-approve` is **active** and
+`ADDI_MERGE_ON_APPROVE=true`, do **not** merge from the agent — GHA merges
+as Addi. If that workflow is explicitly disabled (`disabled_manually`,
+`disabled_inactivity`, `disabled_fork`), merge locally with `gh` as Addi
+after the approving review's `commit_id` equals the current `headRefOid`,
+required checks are green, and review threads are triaged. Do not re-enable
+or dispatch the workflow, and do not use `--admin`. Unknown workflow state
+is not disabled: do not local-merge when the variable is `true` or
+unreadable. Do **not** treat chat "approved" as the proceed signal. Slash:
+`/watch-pr-approve`. See
 `rosetta_dev-scripts/team-setup/docs/addi-pr-automation-standard.md`.
 
 ## Work intake and stakeholder verify

@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **team-setup:** local Addi merge when `addi-merge-on-approve` is explicitly
+  disabled (`disabled_manually`, `disabled_inactivity`, `disabled_fork`). An
+  active workflow with `ADDI_MERGE_ON_APPROVE=true` still defers to GHA. The
+  approval callback merges as Addi only when the approving review's
+  `commit_id` equals the current `headRefOid`, required checks pass, and
+  review threads are triaged. It does not re-enable Actions, dispatch the
+  workflow, or use `--admin`. Unknown workflow state is not disabled.
 - **actions-run-list:** loopback run list for local CI and deploy progress.
   Port, data directory, and token are per workspace instance. The page
   groups runs by repository and does not use GitHub Projects.

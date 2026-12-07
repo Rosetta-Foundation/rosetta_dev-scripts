@@ -73,7 +73,12 @@ and Cursor CLI (`.cursor/cli.json`) so agents can:
   rules under `.cursor/rules/` — ask the agent to follow them
 - Skills: `sdlc-prd-progress` (PRD/spec shadow-run scorecard — where a PRD is in
   `sdlc-workflow` implementation) and `pr-approve-watch` (Approve or Request
-  changes wake + review-comment triage; merge only on Approve) under
+  changes wake + review-comment triage; GHA merges when `addi-merge-on-approve`
+  is active and `ADDI_MERGE_ON_APPROVE=true`; local Addi merge when that
+  workflow is explicitly disabled — `disabled_manually`,
+  `disabled_inactivity`, or `disabled_fork` — on the current `headRefOid`
+  with required checks and review threads, no re-enable and no `--admin`).
+  Unknown workflow state is not disabled. Copies ship under
   `.cursor/skills/` and `.claude/skills/`
 
 **Multi-repo workspace** — One bootstrap gives you:

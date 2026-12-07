@@ -63,8 +63,13 @@ AI assistance. Git hooks and Conventional Commits apply regardless of agent.
   `gh pr create` / `gh issue create`; never open them as the human `gh` user
   (humans must Approve Addi PRs). See `addi-authorship`.
 - **Human PR feedback on the PR** — arm `pr-approve-watch` for Approve **and**
-  Request changes (`/watch-pr-approve`); prefer GitHub reviews over chat for
-  in-flight agent work.
+  Request changes (`/watch-pr-approve`). An active `addi-merge-on-approve`
+  workflow with `ADDI_MERGE_ON_APPROVE=true` defers to GHA. An explicitly
+  disabled workflow (`disabled_manually`, `disabled_inactivity`,
+  `disabled_fork`) is a local `gh` merge as Addi on that approval (current
+  `headRefOid`, required checks, review threads; no re-enable, no
+  `--admin`). Unknown workflow state is not disabled. Prefer GitHub reviews
+  over chat for in-flight agent work.
 - **Catalog intake; ship same-sitting work as a bundle** — see `work-intake`
   (`/watch-stakeholder-verify` after a sandbox deploy). Issues are the
   ledger. Do not PRD a same-day bundle. Stakeholder smoke lives on Slack

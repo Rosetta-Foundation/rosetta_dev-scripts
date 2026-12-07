@@ -111,6 +111,10 @@ describe('layDownRootConfig', () => {
       expect.stringContaining('Approve proceed signal')
     );
     expect(mockWriteFileSync).toHaveBeenCalledWith(
+      path.join('/base', '.cursor', 'rules', 'pr-approve-watch.mdc'),
+      expect.stringContaining('explicitly disabled')
+    );
+    expect(mockWriteFileSync).toHaveBeenCalledWith(
       path.join('/base', '.cursor', 'rules', 'work-intake.mdc'),
       expect.stringContaining('stakeholder verify is not GitHub Approve')
     );
