@@ -50,7 +50,7 @@ const mirrorClaudeRulesToCursor = (
                   : stem === 'sdlc-run-supervise'
                     ? 'Spec-task opt-in: background-supervise sdlc-workflow runs (--supervise --detach + heartbeat)'
                     : stem === 'pr-approve-watch'
-                      ? 'Default: background-watch PRs for human Approve proceed signal (GHA merges when enabled)'
+                      ? 'Default: background-watch PRs for human Approve proceed signal (GHA merges when the workflow is active; local Addi merge when it is explicitly disabled)'
                       : stem === 'no-tool-attribution'
                         ? 'Never add Made with Cursor or similar tool marketing to commits/PRs'
                         : stem === 'issue-resolve-watch'

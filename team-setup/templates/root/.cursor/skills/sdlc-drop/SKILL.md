@@ -54,7 +54,12 @@ Live-val: PRD-0026. Engine: `sdlc-workflow drop`.
    when protection actually requires a person.
 5. If the repo enables **Addi merge on Approve** (`ADDI_MERGE_ON_APPROVE`)
    and you used `--require-approve`, do **not** `gh pr merge` from the
-   agent after Approve — GHA merges.
+   agent after Approve when `addi-merge-on-approve` is **active** — GHA
+   merges. If that workflow is explicitly disabled (`disabled_manually`,
+   `disabled_inactivity`, `disabled_fork`), follow `pr-approve-watch`:
+   local merge as Addi on the current `headRefOid`, required checks,
+   review threads, no re-enable, no `--admin`. Unknown workflow state is
+   not disabled.
 6. If the clone's `origin` is a **fork**, `drop --finish` pushes to
    `origin` and `gh pr create` (no `--repo`) may target the upstream
    parent. Push the drop branch to the canonical remote and create the

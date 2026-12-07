@@ -2,8 +2,12 @@
 name: pr-approve-watch
 description: >-
   Background-watch Addi-authored (or other agent) PRs for human GitHub review
-  signals — Approve or Request changes — then wake the agent to triage comments
-  (and merge only when GHA Addi merge-on-approve is not enabled). Use when
+  signals — Approve or Request changes — then wake the agent to triage comments.
+  An active addi-merge-on-approve workflow with ADDI_MERGE_ON_APPROVE=true
+  defers to GHA. An explicitly disabled workflow (disabled_manually,
+  disabled_inactivity, disabled_fork) uses a local gh merge as Addi on the
+  approval callback (current headRefOid, required checks, review threads, no
+  re-enable, no --admin). Unknown workflow state is not disabled. Use when
   opening PRs that await human review, or when the user asks to watch for
   approval / request-changes / proceed-on-approve.
 ---
@@ -15,21 +19,25 @@ so Approve **or** Request changes wakes the agent without a chat nudge.
 
 | Signal | Wake | After wake |
 | ------ | ---- | ---------- |
-| **Approve** | Once | Triage comments; merge only if GHA merge-on-approve is **not** enabled |
+| **Approve** | Once | Triage; GHA when the workflow is active and `ADDI_MERGE_ON_APPROVE=true`; local Addi merge when it is explicitly disabled |
 | **Request changes** | Once per new human review id | Fix / reply / push — **do not merge**; keep watching |
 
 ## Merge authority (gold standard)
 
-When the repo has **Addi merge on Approve** enabled
-(`vars.ADDI_MERGE_ON_APPROVE=true` — see
-`team-setup/docs/addi-pr-automation-standard.md`):
+Decide from the workflow's actual `state` and `ADDI_MERGE_ON_APPROVE`.
+The procedure is in **On wake — `signal: approved`**, step 5. Canonical
+table: `team-setup/docs/addi-pr-automation-standard.md`.
 
-- **GHA merges** on Approve (as Addi). Do **not** `gh pr merge` from this watch.
-- This watch still arms for **Request changes**, **comment triage**, and
-  conflict follow-up the agent must resolve before the next Approve.
-
-When GHA is **not** enabled for the repo, keep the legacy wake → triage →
-merge path below.
+- Workflow `active` and the variable exactly `true`: **GHA merges**. Do
+  **not** `gh pr merge` from this watch. Still triage comments, Request
+  changes, and conflicts before the next Approve.
+- Workflow explicitly disabled (`disabled_manually`,
+  `disabled_inactivity`, `disabled_fork`): **local `gh pr merge` as Addi**
+  on this approval callback. Do not re-enable or dispatch the workflow.
+- Unknown workflow state is not disabled. If the variable is `true` or
+  unknown, do not local-merge; report and stop.
+- Variable confirmed not `true`: legacy local merge (the job will not run),
+  including when the workflow state is unknown.
 
 ## Hard rules
 
@@ -102,7 +110,7 @@ Cursor agent loop: background the command with
 
 1. `eval "$(bash ~/.config/rosetta/github-app-activate.sh)"` by default, or
    use the consumer workspace's `~/.config/<workspace>/github-app-activate.sh`.
-2. `gh pr view <n> -R <owner/repo> --json state,reviewDecision,statusCheckRollup,mergeable`.
+2. `gh pr view <n> -R <owner/repo> --json state,reviewDecision,reviews,headRefOid,statusCheckRollup,mergeable,baseRefName`.
 3. If `mergeable` is `CONFLICTING` (or merge fails on conflicts): update the PR
    branch onto its base (merge `origin/<base>` into the head, or rebase when
    appropriate), resolve conflicts, commit with DCO (`-s`), push (use
@@ -128,21 +136,68 @@ Cursor agent loop: background the command with
       or before the next GHA merge attempt.
    8. Run this cycle **once** per wake; new bot comments on the fix commit
       → flag for human rather than looping.
-5. **Merge authority:** if `vars.ADDI_MERGE_ON_APPROVE=true` for the repo,
-   **stop after triage** — do not `gh pr merge`; GHA merges as Addi. Otherwise
-   merge when checks are green and triage is done (`gh pr merge` — stacked PRs
-   need merge commits, never squash-merge a stack).
-6. After a successful merge (agent or GHA):
-   `git checkout <default-branch> && git pull --ff-only` in the affected
-   local clone (`main` or `build-env/dev` as appropriate).
-7. Brief report: merge owner (GHA vs agent) + URL + comments addressed/waived.
+5. **Merge authority.** Read the workflow state and the variable. Do not
+   guess. Canonical table:
+   `team-setup/docs/addi-pr-automation-standard.md`.
+
+   ```bash
+   gh api repos/{owner}/{repo}/actions/workflows/addi-merge-on-approve.yml --jq .state
+   ```
+
+   Explicitly disabled states (the workflow will not run):
+   `disabled_manually`, `disabled_inactivity`, `disabled_fork`. `active`
+   means it can run. A failed lookup, HTTP 404, empty output, `deleted`,
+   or any other value is **unknown**. Unknown workflow state is not
+   disabled. Do not `gh workflow enable`, `gh workflow run`, or
+   `repository_dispatch` to re-enable or poke a disabled workflow.
+
+   Read `ADDI_MERGE_ON_APPROVE` from the repo variable, otherwise the org
+   variable. Only the exact value `true` is enabled. A failed lookup is
+   unknown, not false.
+
+   | Workflow state | Variable | Action |
+   | --- | --- | --- |
+   | `active` | `true` | Stop. GHA merges as Addi. Do not `gh pr merge`. |
+   | `disabled_manually`, `disabled_inactivity`, or `disabled_fork` | `true`, not `true`, or unknown | Local `gh pr merge` as Addi. |
+   | `active` | confirmed not `true` | Local `gh pr merge` as Addi (legacy; the job is off). |
+   | unknown | confirmed not `true` | Local `gh pr merge` as Addi (GHA is not opted in). |
+   | unknown | `true` or unknown | Do not local-merge. Report the state and stop. |
+
+   Local merge gates, all required:
+
+   - Addi is the merger (`GH_TOKEN` from the app activate script). Do not
+     fall back to a human token.
+   - An `APPROVED` review has `commit_id` equal to the current
+     `headRefOid`. An approval of an older SHA does not cover that head.
+   - Required status checks for the base branch are `success` on that
+     head. Pending, failing, or missing required checks block the merge.
+     If branch protection lists no required checks, every check in
+     `statusCheckRollup` is `success` and none are pending.
+   - Review threads from the cycle above are addressed. Do not merge
+     while an actionable thread is unresolved.
+   - `gh pr merge` with no `--admin` and no other protection bypass.
+     Stacked PRs use a merge commit (`--merge`), never squash.
+6. After a successful merge (agent or GHA): sync the default branch in the
+   affected clone (`git checkout <default-branch> && git pull --ff-only`,
+   `main` or `build-env/dev` as appropriate). If that checkout has
+   unrelated uncommitted work, do not discard it; leave the dirty tree
+   and report that the default branch was not moved.
+7. Brief report: merge owner (GHA vs local Addi), the workflow state you
+   read, URL, and comments addressed or waived.
 
 ## Anti-patterns
 
 - Blocking the chat with a foreground `sleep`/poll loop waiting for Approve.
 - Treating chat "LGTM" / "approved" as the proceed signal when an Addi PR exists.
 - Redirecting watcher stdout to a file without `tee` (breaks wake notifications).
-- Merging from the agent when GHA Addi merge-on-approve is enabled for the repo.
+- Merging from the agent when the workflow is `active` and
+  `ADDI_MERGE_ON_APPROVE=true`.
+- Treating unknown workflow state as disabled and local-merging.
+- Re-enabling a disabled workflow or dispatching it so GHA can merge.
+- Local-merging with `--admin`, or while required checks are pending,
+  failing, or missing.
+- Local-merging an approval whose `commit_id` is not the current
+  `headRefOid`.
 - Merging on `changes_requested`.
 - Merging immediately on Approve without reading review comments / threads.
 - Resolving threads without a reply when the human asked for a change.
