@@ -7,9 +7,14 @@ either (or both) AI coding agents with the same architecture rules and git conve
 Rosetta is an AI-native engineering knowledge platform — a shared memory layer for people, projects,
 and AI. Chronicle is the memory; Wayfinder is the guide.
 
-This repo hosts two workspace packages:
+This repo hosts three workspace packages:
 
 - [`team-setup/`](./team-setup) — the bootstrap + maintenance CLI described below.
+- [`actions-run-list/`](./actions-run-list) — loopback run list for local CI and
+  deploy progress. One process per workspace instance, with its own port, data
+  directory, and token. Runs are grouped by repository. It does not use GitHub
+  Projects and does not replace hosted GitHub Actions. See its
+  [README](./actions-run-list/README.md).
 - [`sdlc-workflow/`](./sdlc-workflow) — PRD-0011 full-loop SDLC automation: decompose a
   PRD into an implementation spec, then execute the Approved spec end to end — parallel
   task worktrees, five machine gates, auto-merge on green, sandbox deploy, Chronicle
@@ -151,6 +156,20 @@ gotor   # fuzzy-navigate to any Rosetta repo
 the root run `agent`.
 
 **Claude Code:** open the same workspace root as usual.
+
+## Local CI
+
+Hosted CI in `.github/workflows/ci.yml` remains the merge gate. From this
+repo root, run the same checks locally:
+
+```bash
+bash scripts/local-ci.sh
+```
+
+The script exits with the failing check's status. Telemetry to the run list
+is best-effort and does not change that exit code. Start the list with
+`bun run --filter actions-run-list start` and open the loopback URL it
+prints. `ACTIONS_RUN_LIST_TELEMETRY=0` skips telemetry.
 
 ## Commands
 

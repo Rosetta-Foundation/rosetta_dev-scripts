@@ -1,11 +1,14 @@
 # rosetta_dev-scripts
 
-Rosetta workspace tooling and scaffolding. Two packages:
+Rosetta workspace tooling and scaffolding. Three packages:
 
 - **`team-setup/`** — the CLI that bootstraps and maintains the Rosetta multi-repo workspace and
   lays down standardized **Claude Code + Cursor Agent/CLI** configuration for the whole team.
 - **`sdlc-workflow/`** — the automated SDLC engine (PRD-0011): PRD → spec → gated, auto-merged,
   sandbox-deployed delivery. See [`sdlc-workflow` below](#sdlc-workflow-engine).
+- **`actions-run-list/`** — loopback run list for local CI and deploy progress. Port, data
+  directory, and token are per workspace instance. See
+  [`actions-run-list/README.md`](./actions-run-list/README.md).
 
 Before architectural or product decisions, read the project constitution in
 `rosetta_docs/foundations/` (founding context, principles, glossary, settled decisions).
@@ -58,6 +61,26 @@ bun run dev -- closeout --run-id <id> --spec <spec> --repo <target>
 
 bun run typecheck && bun run test                         # the merge bar
 ```
+
+## Local CI and the run list
+
+Hosted GitHub Actions (`.github/workflows/ci.yml`) is the merge gate. From the
+repo root, `scripts/local-ci.sh` runs those same checks: install, then
+typecheck and coverage for `team-setup`, `sdlc-workflow`, and
+`actions-run-list`. A failing check exits with that check's status.
+
+Telemetry to the run list is optional and best-effort. If the list is not
+running, the script still exits with the check status. It does not post a
+GitHub commit status. `ACTIONS_RUN_LIST_TELEMETRY=0` skips the POST.
+
+```bash
+bash scripts/local-ci.sh
+bun run --filter actions-run-list start
+```
+
+The server binds loopback only and prints the URL. Each workspace instance
+has its own port, data directory, and token. Runs on the page are grouped
+by repository. The list does not use GitHub Projects.
 
 Notes that are easy to get wrong:
 

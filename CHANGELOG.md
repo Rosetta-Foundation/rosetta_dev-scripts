@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **actions-run-list:** loopback run list for local CI and deploy progress.
+  Port, data directory, and token are per workspace instance. The page
+  groups runs by repository and does not use GitHub Projects.
+  `scripts/local-ci.sh` runs the hosted check commands and emits
+  best-effort telemetry without changing their exit codes or replacing
+  GitHub Actions.
 - **HSR:** substitutability is now a first-class rule — a vendor,
   datastore, or transport swap must be a new Repository plus a changed
   binding. The canonical `architecture-hsr` text names that acceptance
