@@ -32,6 +32,10 @@ same guardrails — whether they work in Claude Code, Cursor Agent, or the Curso
 
 ### What You Get
 
+**Bridge discovery** — Generated workspace instructions explain how to check
+the current MCP worker route before delegation. Setup does not install the
+Bridge, activate a worker account or send a paid request.
+
 **Dual agent support** — Workspace root gets:
 
 - `CLAUDE.md` + `.claude/` (settings, slash commands, rules, skills) for Claude Code
