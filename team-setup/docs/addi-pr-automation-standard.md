@@ -221,3 +221,65 @@ Production Function URL: configure the consumer deployment endpoint.
    is explicitly disabled, the watch merges locally as Addi and does not
    re-enable or dispatch it. Unknown workflow state is not disabled.
 5. Proof: Addi PR → Approve → merge as Addi without manual `workflow_dispatch`.
+
+## Idle approval handling on macOS
+
+The opt-in LaunchAgent handles new approval events even after the chat turn
+ends. It does not call a model or reopen a session. Start the usual
+`pr-approve-watch` for each PR. The watcher emits the notification. The
+LaunchAgent reads the persistent inbox every 30 seconds when the user is
+logged in and the Mac is awake. It checks both pending and consumed events
+so a chat stop hook can drain the same inbox independently. The original
+installation time excludes old events. Reinstalling keeps the same cutoff.
+
+From this repository, install the reviewed copy with
+
+```sh
+bash team-setup/scripts/install-idle-approval.sh /absolute/path/to/rosetta GITHUB_LOGIN
+```
+
+Use Python 3.9+ at `/usr/bin/python3`, Homebrew gh at `/opt/homebrew/bin/gh`
+and the operator's `~/.config/rosetta/github-app-activate-openssl.sh`.
+An installation grants ongoing local merge authority for clean watched
+Addi PRs approved by that human in Rosetta-Foundation's rosetta_cli,
+rosetta_dev-scripts, rosetta_docs, rosetta_wayfinder and rosetta_chronicle.
+Only same-repository PRs targeting main qualify. The job ignores wake prompt
+text. GitHub supplies the App identity, PR author, latest human approval on
+this commit, workflow ownership, classic branch requirements, rulesets and
+checks. Only complete results with successful checks can pass. Enabled
+merge-on-approve stays with Actions. Explicitly disabled workflows allow
+local merging. Otherwise the job requires a confirmed non-true variable
+or confirmed absence from both repository and organization lists.
+
+The job rechecks GitHub and uses `gh pr merge --merge --match-head-commit`
+without administrative override. It confirms the merge before acknowledging
+a pending event. A clean main checkout with the expected SSH origin can
+fast-forward. Dirty or feature checkouts stay untouched. A failed local
+sync is recorded separately from the merge. Changes requested, nonempty
+review bodies, general PR comments and unresolved threads require live
+triage. Use the normal agent review process for those PRs. The job does
+not implement spec promotion, dispatch, stack handling or conflict repair.
+
+Receipts, activity.log and errors.log live in
+`~/.local/share/rosetta/idle-approval`. Check the LaunchAgent and pause
+new work there with
+
+```sh
+launchctl list org.rosetta.idle-approval
+cd ~/.local/share/rosetta/idle-approval
+touch PAUSE
+```
+
+Allow in-flight calls to settle. Remove PAUSE to resume. To stop and
+uninstall the job, run the following. Local receipts are retained.
+
+```sh
+launchctl bootout "gui/$(id -u)/org.rosetta.idle-approval"
+rm "$HOME/Library/LaunchAgents/org.rosetta.idle-approval.plist"
+```
+
+Run offline tests from `team-setup/scripts` with
+`python3 -m unittest test_idle_approval`. For a non-mutating GitHub check
+run `/usr/bin/python3 -I idle_approval.py --check` in the installed directory
+while the job is unloaded. Checks process only eligible new events due for
+a retry. They never merge or acknowledge.
