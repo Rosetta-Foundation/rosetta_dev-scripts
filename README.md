@@ -39,6 +39,10 @@ same guardrails — whether they work in Claude Code, Cursor Agent, or the Curso
   Cursor Agent/CLI (rules/commands are mirrored from `.claude/` so content does
   not drift; skills ship under both `.claude/skills/` and `.cursor/skills/`)
 
+**Idle approval handling on macOS** — An optional [Foundation LaunchAgent](team-setup/docs/addi-pr-automation-standard.md#idle-approval-handling-on-macos)
+checks new watcher notifications against GitHub while chat is idle. Installation
+is separate from team setup and requires a named human reviewer.
+
 **Optional personal agent profiles** — The generated `AGENTS.md` explains how
 to add your own local profile at the workspace root for Cursor CLI or the Grok
 Build TUI. Team setup ships no profile and preserves yours on `update-config`.
