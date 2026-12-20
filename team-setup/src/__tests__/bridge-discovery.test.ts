@@ -10,6 +10,7 @@ it('keeps Bridge discovery and billing boundaries on setup and refresh', () => {
       layDownRootConfig(root);
       const read = (name: string) => readFileSync(path.join(root, name), 'utf8');
       expect(read('AGENTS.md')).toContain('get_bridge_info');
+      expect(read('AGENTS.md')).toContain('bridge-delegation.json');
       const brief = read('CLAUDE.md');
       for (const marker of [
         'get_bridge_info',
@@ -17,7 +18,11 @@ it('keeps Bridge discovery and billing boundaries on setup and refresh', () => {
         'separately billed direct xAI',
         'wait_for_agent',
         'get_agent_usage',
-        'Ready Room'
+        'Ready Room',
+        '~/.config/rosetta/bridge-delegation.json',
+        'cursorTeamId',
+        'delegateByDefault',
+        'local-only'
       ]) {
         expect(brief).toContain(marker);
       }

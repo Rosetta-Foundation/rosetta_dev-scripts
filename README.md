@@ -36,6 +36,13 @@ same guardrails — whether they work in Claude Code, Cursor Agent, or the Curso
 the current MCP worker route before delegation. Setup does not install the
 Bridge, activate a worker account or send a paid request.
 
+To opt in to routine coding delegation, set `workspace` to the absolute
+workspace root, `cursorTeamId` to the numeric Cursor team ID, and
+`delegateByDefault` to `true` in `~/.config/rosetta/bridge-delegation.json`.
+This is an agent instruction. It does not change launcher defaults or bypass
+host permissions. Cursor overages can apply. Say `local-only` for a single
+request or set the flag to `false` to disable the preference.
+
 **Dual agent support** — Workspace root gets:
 
 - `CLAUDE.md` + `.claude/` (settings, slash commands, rules, skills) for Claude Code
