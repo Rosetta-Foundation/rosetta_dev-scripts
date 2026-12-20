@@ -19,6 +19,10 @@ For engineering sessions, follow **Rosetta Bridge in a fresh session** in
 `CLAUDE.md`. Look for `rosetta_bridge` and use the read-only `get_bridge_info`
 before delegating. Tools and account routing are session-specific. No private
 history or paid worker probe is needed.
+Check `~/.config/rosetta/bridge-delegation.json` for standing delegation
+instructions. For an opted-in workspace and verified Cursor team, proactively
+delegate suitable engineering tasks to Grok unless the user says local-only.
+Keep private context with the lead.
 
 ## Tool-specific layout
 

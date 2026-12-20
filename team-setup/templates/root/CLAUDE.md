@@ -27,6 +27,18 @@ gap when relevant. To start a Bridge session where the launcher is installed,
 use `rosetta chat --bridge --workers cursor`. Omitting `--workers` selects
 separately billed direct xAI. Never silently switch accounts or providers.
 
+For each engineering request, read the operator preference at
+`~/.config/rosetta/bridge-delegation.json` if present. When
+`delegateByDefault` is true, `workspace` matches this canonical workspace
+root, and both the Cursor Bridge team and active CLI team match
+`cursorTeamId`, proactively delegate suitable scoped engineering tasks
+to Grok without asking again. Use independent workers for separable
+implementation, tests or investigation when useful. The lead retains
+architecture, planning, review, integration and verification. A local-only
+request overrides this preference. Keep sensitive or inseparable work local.
+If the preference is missing, malformed or mismatched, it grants no
+delegation authority. Never apply this default to direct xAI.
+
 Use the Bridge MCP `spawn_agent` for authorized work. Share only the scoped
 task and minimum necessary source files. Never forward credentials, private
 chats or Ready Room material. Repeat `wait_for_agent` until each job ends.
