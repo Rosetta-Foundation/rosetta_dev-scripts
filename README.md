@@ -39,6 +39,10 @@ same guardrails — whether they work in Claude Code, Cursor Agent, or the Curso
   Cursor Agent/CLI (rules/commands are mirrored from `.claude/` so content does
   not drift; skills ship under both `.claude/skills/` and `.cursor/skills/`)
 
+**Optional personal agent profiles** — The generated `AGENTS.md` explains how
+to add your own local profile at the workspace root for Cursor CLI or the Grok
+Build TUI. Team setup ships no profile and preserves yours on `update-config`.
+
 **Enforced architecture** — Handler / Service / Repository + InversifyJS for all TypeScript, via
 `.claude/rules/architecture-hsr.md` and the mirrored `.cursor/rules/architecture-hsr.mdc`.
 
@@ -161,6 +165,10 @@ gotor   # fuzzy-navigate to any Rosetta repo
 the root run `agent`.
 
 **Claude Code:** open the same workspace root as usual.
+
+To opt into a personal profile for the terminal, follow **Optional personal
+agent profile** in the generated workspace `AGENTS.md`. Keep the profile
+above the cloned repos so it stays out of their Git history.
 
 ## Local CI
 

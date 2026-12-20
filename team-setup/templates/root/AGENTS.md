@@ -40,6 +40,31 @@ agent "summarize the Rosetta repos in this workspace"
 You need **at least one** of Cursor Agent/CLI or Claude Code to contribute with
 AI assistance. Git hooks and Conventional Commits apply regardless of agent.
 
+## Optional personal agent profile
+
+For Cursor CLI (`agent` / `cursor-agent`), create
+`.cursor/rules/personal-agent.mdc` at the **workspace root above the cloned
+repos**. Put the full text of your own profile below this frontmatter:
+
+```markdown
+---
+description: Personal conversational profile for this workspace
+alwaysApply: true
+---
+```
+
+For the Grok Build TUI (`grok`), use `.grok/rules/personal-agent.md` with plain
+Markdown instead. Use the path for the CLI you run, then start a fresh session
+from the workspace root. Neither file is supplied by team-setup; running
+`update-config` leaves them alone. Keep personal notes outside the rule, for
+example in `.rosetta-local/notes/`, and leave the profile absent if you want
+the default behavior. A profile guides conversation; shared engineering rules
+still apply.
+
+Keep the profile text stable between requests to make it eligible for prefix
+caching. Local storage keeps it out of the team repos, but an active profile
+is sent to the model. Actual cache reads depend on the runtime and provider.
+
 ## Git defaults
 
 - Branch from up-to-date `main` using `f/` (feature) or `b/` (bug).
