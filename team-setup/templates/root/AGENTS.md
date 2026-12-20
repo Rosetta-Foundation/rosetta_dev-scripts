@@ -13,6 +13,13 @@ For Chronicle implementation, also read
 `rosetta_docs/process/chronicle-build-charter.md` and continue from the private
 current-state checkpoint (path in that charter).
 
+## Bridge discovery
+
+For engineering sessions, follow **Rosetta Bridge in a fresh session** in
+`CLAUDE.md`. Look for `rosetta_bridge` and use the read-only `get_bridge_info`
+before delegating. Tools and account routing are session-specific. No private
+history or paid worker probe is needed.
+
 ## Tool-specific layout
 
 | Concern              | Claude Code                                                                                                                                       | Cursor Agent / CLI                                                                     |

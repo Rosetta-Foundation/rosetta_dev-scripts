@@ -10,6 +10,30 @@ Agent tooling is dual-compatible: **Claude Code** and **Cursor Agent / CLI**.
 See `AGENTS.md` for the Cursor-oriented map; this file is the shared brief both
 tools load.
 
+## Rosetta Bridge in a fresh session
+
+For engineering work, check the current session's tools for `rosetta_bridge`.
+If available, call the read-only `get_bridge_info` before choosing workers.
+It reports launch configuration. A connected Bridge alone says nothing
+about jobs run, authentication or remaining allowance. Never send a probe
+job. Keep private history closed during discovery.
+
+The lead plans, reviews proposed patches, edits the checkout and runs tests.
+When delegation is authorized, prefer the Cursor team route for bounded Grok
+coding tasks. Check the configured team against the intended active team
+with `agent team list`. Cursor can charge overages. If tools are absent,
+the route is unknown or the team differs, continue locally and explain the
+gap when relevant. To start a Bridge session where the launcher is installed,
+use `rosetta chat --bridge --workers cursor`. Omitting `--workers` selects
+separately billed direct xAI. Never silently switch accounts or providers.
+
+Use the Bridge MCP `spawn_agent` for authorized work. Share only the scoped
+task and minimum necessary source files. Never forward credentials, private
+chats or Ready Room material. Repeat `wait_for_agent` until each job ends.
+Check `get_agent_usage` for reported tokens and worker session IDs. Missing
+prices do not establish free usage. Report actual delegation and failures.
+Do not claim a worker ran based on configuration alone.
+
 ## Domain guardrails
 
 Consumers own domain policy (what must never enter git, what surfaces are
