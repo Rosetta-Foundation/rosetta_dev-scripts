@@ -152,7 +152,7 @@ describe('instance boundary', () => {
     expect(config.port).toBe(34567);
     expect(config.bindHost).toBe('localhost');
     expect(config.token).toBe('env-token');
-    expect(config.storePath).toBe(join(realpathSync(custom), 'runs.jsonl'));
+    expect(config.storePath).toBe(join(realpathSync(custom), 'runs.sqlite'));
     expect(existsSync(join(custom, 'token'))).toBe(false);
     expect(statSync(custom).mode & 0o777).toBe(0o755);
     expect(JSON.stringify(config)).not.toContain('sentinel');
@@ -194,7 +194,7 @@ describe('instance boundary', () => {
     expect(config.instanceId).toMatch(/^[0-9a-f]{16}$/);
     expect(config.storePath).not.toContain('missing-sentinel');
     expect(config.storePath).not.toContain('sentinel-private');
-    expect(existsSync(config.storePath.replace(/runs\.jsonl$/, 'token'))).toBe(
+    expect(existsSync(config.storePath.replace(/runs\.sqlite$/, 'token'))).toBe(
       true
     );
     const blankWorkspace = loadConfig(

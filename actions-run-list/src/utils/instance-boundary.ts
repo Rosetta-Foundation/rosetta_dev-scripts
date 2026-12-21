@@ -222,7 +222,7 @@ export const resolveLayout = (
     instanceId,
     dataDir,
     tokenFile: join(dataDir, 'token'),
-    storePath: join(dataDir, 'runs.jsonl'),
+    storePath: join(dataDir, 'runs.sqlite'),
     bindHost,
     port: parsePort(env.ACTIONS_RUN_LIST_PORT, instanceId)
   };
@@ -266,6 +266,14 @@ export const loadConfig = (
     configured !== undefined && configured.length > 0
       ? configured
       : readOrCreateToken(layout.dataDir, defaultDir);
+  return configFor(layout, token);
+};
+
+/** Resolve the same instance locally without reading or creating HTTP credentials. */
+export const loadWriterConfig = (): IRunListConfig =>
+  configFor(resolveLayout(process.env, process.cwd(), homedir()), '');
+
+const configFor = (layout: InstanceLayout, token: string): IRunListConfig => {
   return {
     bindHost: layout.bindHost,
     port: layout.port,

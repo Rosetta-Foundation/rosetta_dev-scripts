@@ -1,3 +1,4 @@
+import { parseRun } from '../utils/parse-run.js';
 import { inject, injectable } from 'inversify';
 import type { IRunListService } from '../services/run-list.service.js';
 import { ACTIONS_RUN_LIST_TOKENS } from '../tokens.js';
@@ -59,12 +60,12 @@ export class RunHandler implements IRunHandler {
       }
       let payload: IRunUpsert;
       try {
-        payload = JSON.parse(input.rawBody.toString('utf8')) as IRunUpsert;
-      } catch {
-        return json(400, { ok: false, error: 'invalid json' });
-      }
-      if (payload.runId === undefined || payload.runId.length === 0) {
-        return json(400, { ok: false, error: 'runId required' });
+        payload = parseRun(input.rawBody.toString('utf8'));
+      } catch (err) {
+        return json(400, {
+          ok: false,
+          error: err instanceof Error ? err.message : 'invalid json'
+        });
       }
       try {
         const run = await this._service.upsert(payload);

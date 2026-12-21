@@ -87,6 +87,13 @@ server.listen(config.port, config.bindHost, () => {
   );
 });
 
+// data_version only changes when a different connection commits.
+setInterval(() => {
+  app.service
+    .refreshExternal()
+    .catch(() => console.error('run refresh failed'));
+}, 1000);
+
 const tickMs = 15_000;
 setInterval(() => {
   app.service.refreshDeployProgress().catch(err => {

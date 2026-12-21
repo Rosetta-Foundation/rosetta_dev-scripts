@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
-# Best-effort POST of one run JSON payload to this workspace's loopback
-# run list. Missing token or server: one skip line and exit 0. Never
-# changes the caller's success, and never prints the token.
+# Best-effort local recording. An explicit URL selects the HTTP client.
+# The writer and server resolve the same workspace from the package directory.
 set -u
 
 PKG="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -12,10 +11,20 @@ URL="$ENV_URL"
 TOKEN="$ENV_TOKEN"
 TOKEN_FILE="$ENV_TOKEN_FILE"
 
-need_resolve=false
-if [[ -z "$URL" ]]; then
-  need_resolve=true
+PAYLOAD="${1:-}"
+if [[ -z "$PAYLOAD" ]]; then
+  echo "record-run: skip (empty payload)" >&2
+  exit 0
 fi
+
+if [[ -z "$ENV_URL" ]]; then
+  if ! (cd "$PKG" && printf '%s' "$PAYLOAD" | ./node_modules/.bin/tsx src/cli.ts - >/dev/null 2>&1); then
+    echo "record-run: skip (local writer unavailable or write failed)" >&2
+  fi
+  exit 0
+fi
+
+need_resolve=false
 if [[ -z "$TOKEN" && -z "$TOKEN_FILE" ]]; then
   need_resolve=true
 fi
@@ -50,16 +59,19 @@ if [[ -z "$TOKEN" ]]; then
   TOKEN="$(tr -d '[:space:]' <"$TOKEN_FILE")"
 fi
 
-PAYLOAD="${1:-}"
-if [[ -z "$PAYLOAD" ]]; then
-  echo "record-run: skip (empty payload)" >&2
+# Keep credentials out of process arguments and diagnostics.
+umask 077
+cfg=$(mktemp) || exit 0
+trap 'rm -f "$cfg"' EXIT
+if [[ "$TOKEN" == *$'\n'* || "$TOKEN" == *$'\r'* ]]; then
+  echo 'record-run: skip (invalid token)' >&2
   exit 0
 fi
-
-if ! curl -sS --noproxy '*' -m 2 -X POST "$URL" \
-  -H "Authorization: Bearer ${TOKEN}" \
+printf 'Authorization: Bearer %s\n' "$TOKEN" >"$cfg"
+if ! curl -fsS --noproxy '*' -m 2 -X POST "$URL" \
+  -H "@$cfg" \
   -H "Content-Type: application/json" \
   -d "$PAYLOAD" >/dev/null; then
-  echo "record-run: skip (server down at $URL)" >&2
+  echo "record-run: skip (server down or rejected update)" >&2
 fi
 exit 0

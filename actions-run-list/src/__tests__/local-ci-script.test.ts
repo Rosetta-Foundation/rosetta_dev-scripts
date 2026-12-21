@@ -1,5 +1,6 @@
 import { execFile } from 'node:child_process';
 import {
+  existsSync,
   chmodSync,
   mkdtempSync,
   readFileSync,
@@ -76,6 +77,26 @@ describe('local CI telemetry', () => {
     return { script, log };
   };
 
+  it('passes the worker limit to all three suites', async () => {
+    const rec = recorder(0);
+    const dir = join(rec.script, '..');
+    const stub = join(dir, 'bun');
+    writeFileSync(stub, '#!/bin/bash\necho "$*" >> "$BUN_LOG"\n');
+    chmodSync(stub, 0o700);
+    const result = await run('bash', [localCi], {
+      PATH: dir + ':' + process.env.PATH,
+      BUN_LOG: rec.log,
+      LOCAL_CI_WORKERS: '3',
+      LOCAL_CI_CHECK_COMMAND: '',
+      ACTIONS_RUN_LIST_TELEMETRY: '0'
+    });
+    expect(result.code).toBe(0);
+    const tests = readFileSync(rec.log, 'utf8')
+      .split('\n')
+      .filter(line => line.includes('test:coverage'));
+    expect(tests).toEqual(Array(3).fill('run test:coverage --maxWorkers=3'));
+  }, 30000);
+
   it('keeps a passing check green when the recorder fails', async () => {
     const rec = recorder(1);
     const result = await run('bash', [localCi], {
@@ -142,7 +163,7 @@ describe('record-run.sh', () => {
     }
   });
 
-  it('resolves a loopback URL when none is configured', async () => {
+  it('records directly without credentials when no URL is configured', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'record-run-'));
     dirs.push(dir);
     const result = await run('bash', [recordRun, '{"runId":"r1"}'], {
@@ -152,7 +173,9 @@ describe('record-run.sh', () => {
       ACTIONS_RUNS_DIR: dir
     });
     expect(result.code).toBe(0);
-    expect(result.stderr).toContain('no token');
+    expect(result.stderr).not.toContain('skip');
+    expect(existsSync(join(dir, 'runs.sqlite'))).toBe(true);
+    expect(existsSync(join(dir, 'token'))).toBe(false);
     expect(result.stderr).not.toContain('no loopback URL');
   });
 
@@ -184,4 +207,14 @@ describe('record-run.sh', () => {
     expect(result.stderr).not.toContain('test-token');
     expect(`${result.stdout}${result.stderr}`).not.toContain('test-token');
   });
+});
+
+it('refuses an invalid worker bound before running commands', async () => {
+  const result = await run('bash', [localCi], {
+    LOCAL_CI_WORKERS: '0',
+    LOCAL_CI_CHECK_COMMAND: 'exit 44',
+    ACTIONS_RUN_LIST_TELEMETRY: '0'
+  });
+  expect(result.code).toBe(2);
+  expect(result.stderr).toContain('LOCAL_CI_WORKERS');
 });

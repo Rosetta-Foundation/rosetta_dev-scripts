@@ -1,5 +1,5 @@
 import { inject, injectable } from 'inversify';
-import type { IRunRepository } from '../repositories/file-run.repository.js';
+import type { IRunRepository } from '../repositories/sqlite-run.repository.js';
 import type { ICloudFormationRepository } from '../repositories/cloudformation.repository.js';
 import type { ILiveUpdateRepository } from '../repositories/live-update.repository.js';
 import { ACTIONS_RUN_LIST_TOKENS } from '../tokens.js';
@@ -18,6 +18,8 @@ import { eventKey } from '../utils/parse-stack-events.js';
 import { renderRunListHtml } from '../utils/render-html.js';
 
 export interface IRunListService {
+  record(input: IRunUpsert): Promise<IRun>;
+  refreshExternal(): Promise<void>;
   upsert(input: IRunUpsert): Promise<IRunView>;
   list(): Promise<IRunView[]>;
   refreshDeployProgress(): Promise<void>;
@@ -45,14 +47,23 @@ export class RunListService implements IRunListService {
     private readonly _live: ILiveUpdateRepository
   ) {}
 
+  async record(input: IRunUpsert): Promise<IRun> {
+    return this._runs.update(input.runId, current => {
+      const existing = this._sameInstance(current) ? current : undefined;
+      const now = this._clock.now();
+      const merged = this._merge(existing, input, now.toISOString());
+      return this._withDurations(this._skipRemainingOnFailure(merged), now);
+    });
+  }
+
+  async refreshExternal(): Promise<void> {
+    if (this._runs.externalChange()) {
+      await this._broadcast();
+    }
+  }
+
   async upsert(input: IRunUpsert): Promise<IRunView> {
-    const loaded = await this._runs.get(input.runId);
-    const existing = this._sameInstance(loaded) ? loaded : undefined;
-    const nowIso = this._clock.now().toISOString();
-    const merged = this._merge(existing, input, nowIso);
-    const skipped = this._skipRemainingOnFailure(merged);
-    const withDuration = this._withDurations(skipped, this._clock.now());
-    await this._runs.upsert(withDuration);
+    const withDuration = await this.record(input);
     const all = await this._stored();
     const view = this._toView(withDuration, all, this._clock.now());
     await this._broadcast();
@@ -93,18 +104,22 @@ export class RunListService implements IRunListService {
         const events = await this._cfn.describeStackEvents(name);
         incoming.push(...events);
       }
-      const merged = this._mergeNotes(run.progressNotes, incoming);
-      const latest =
-        merged.length === 0 ? undefined : merged[merged.length - 1];
-      const next: IRun = {
-        ...run,
-        progressNotes: merged,
-        updatedAt: now.toISOString()
-      };
-      if (latest !== undefined) {
-        next.currentStep = `${latest.stackName} / ${latest.logicalId} ${latest.status}`;
-      }
-      await this._runs.upsert(next);
+      await this._runs.update(run.runId, current => {
+        const base = current ?? run;
+        if (base.status !== 'in_progress') return base;
+        const merged = this._mergeNotes(base.progressNotes, incoming);
+        const latest =
+          merged.length === 0 ? undefined : merged[merged.length - 1];
+        const next: IRun = {
+          ...base,
+          progressNotes: merged,
+          updatedAt: now.toISOString()
+        };
+        if (latest !== undefined) {
+          next.currentStep = `${latest.stackName} / ${latest.logicalId} ${latest.status}`;
+        }
+        return next;
+      });
     }
     await this._discoverExternalDeploys(all, now);
     await this._broadcast();

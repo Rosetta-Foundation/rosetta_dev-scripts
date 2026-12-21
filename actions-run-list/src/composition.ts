@@ -5,9 +5,9 @@ import {
   type ICloudFormationRepository
 } from './repositories/cloudformation.repository.js';
 import {
-  FileRunRepository,
+  SqliteRunRepository,
   type IRunRepository
-} from './repositories/file-run.repository.js';
+} from './repositories/sqlite-run.repository.js';
 import {
   LiveUpdateRepository,
   type ILiveUpdateRepository
@@ -33,6 +33,7 @@ class SystemClock implements IClock {
 }
 
 export type RunListApp = {
+  close(): void;
   handler: IRunHandler;
   service: IRunListService;
   liveUpdates: ILiveUpdateRepository;
@@ -58,7 +59,8 @@ export const createApp = (
     .to(CloudFormationRepository);
   container
     .bind<IRunRepository>(ACTIONS_RUN_LIST_TOKENS.RunRepository)
-    .to(FileRunRepository);
+    .to(SqliteRunRepository)
+    .inSingletonScope();
   container
     .bind<ILiveUpdateRepository>(ACTIONS_RUN_LIST_TOKENS.LiveUpdateRepository)
     .to(LiveUpdateRepository)
@@ -70,6 +72,10 @@ export const createApp = (
     .bind<IRunHandler>(ACTIONS_RUN_LIST_TOKENS.RunHandler)
     .to(RunHandler);
   return {
+    close: () =>
+      container
+        .get<IRunRepository>(ACTIONS_RUN_LIST_TOKENS.RunRepository)
+        .close(),
     handler: container.get<IRunHandler>(ACTIONS_RUN_LIST_TOKENS.RunHandler),
     service: container.get<IRunListService>(
       ACTIONS_RUN_LIST_TOKENS.RunListService
