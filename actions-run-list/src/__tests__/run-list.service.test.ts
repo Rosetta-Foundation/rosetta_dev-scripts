@@ -1,7 +1,7 @@
 import 'reflect-metadata';
 import { Container } from 'inversify';
 import { RunListService } from '../services/run-list.service.js';
-import type { IRunRepository } from '../repositories/file-run.repository.js';
+import type { IRunRepository } from '../repositories/sqlite-run.repository.js';
 import type { ICloudFormationRepository } from '../repositories/cloudformation.repository.js';
 import type { ILiveUpdateRepository } from '../repositories/live-update.repository.js';
 import { ACTIONS_RUN_LIST_TOKENS } from '../tokens.js';
@@ -20,6 +20,13 @@ describe('RunListService', () => {
     store = new Map();
     now = new Date('2026-11-29T12:06:00.000Z');
     repo = {
+      close: jest.fn(),
+      externalChange: jest.fn(),
+      update: jest.fn(async (id, mutate) => {
+        const next = mutate(store.get(id));
+        store.set(id, next);
+        return next;
+      }),
       list: jest.fn(async () => [...store.values()]),
       get: jest.fn(async id => store.get(id)),
       upsert: jest.fn(async r => {
@@ -380,5 +387,15 @@ describe('RunListService', () => {
     const listed = await service.list();
     expect(listed.map(item => item.runId)).toContain('ours');
     expect(listed.map(item => item.runId)).not.toContain('foreign');
+  });
+
+  it('publishes an external change once and skips history scans in local writers', async () => {
+    await service.record({ runId: 'offline' });
+    expect(repo.list).not.toHaveBeenCalled();
+    expect(live.publish).not.toHaveBeenCalled();
+    repo.externalChange.mockReturnValueOnce(true).mockReturnValue(false);
+    await service.refreshExternal();
+    await service.refreshExternal();
+    expect(live.publish).toHaveBeenCalledTimes(1);
   });
 });

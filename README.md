@@ -213,6 +213,10 @@ repo root, run the same checks locally:
 bash scripts/local-ci.sh
 ```
 
+Set `LOCAL_CI_WORKERS` to 1–4 to bound the Jest workers in each suite.
+The default is 2. Checks run in their existing order. The local writer
+keeps [run history](actions-run-list/README.md) while the dashboard is stopped.
+
 The script exits with the failing check's status. Telemetry to the run list
 is best-effort and does not change that exit code. Start the list with
 `bun run --filter actions-run-list start` and open the loopback URL it

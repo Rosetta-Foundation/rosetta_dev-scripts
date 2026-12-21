@@ -16,8 +16,7 @@ bun run --filter actions-run-list start
 
 The process prints `listening on http://127.0.0.1:<port>/` (or
 `http://[::1]:<port>/`). Open that URL. The page uses `/ws` on the same
-origin and replaces `<main>` when a POST or a CloudFormation tick
-publishes a snapshot.
+origin and replaces `<main>` on local commits, authenticated HTTP writes and CloudFormation updates.
 
 `startedAt` stays UTC ISO-8601 in the store and in `<time datetime>`.
 The page formats that instant in the operator's local 12-hour time.
@@ -49,18 +48,25 @@ this instance.
 ## Recording a run
 
 `scripts/local-ci.sh` runs this repo's hosted checks and emits telemetry
-without changing their exit code. Other emitters can POST directly:
+without changing their exit code. Other emitters can use the same writer.
 
 ```bash
 bash actions-run-list/scripts/record-run.sh '{"runId":"…","kind":"local-ci"}'
 ```
 
-If the server is down or the token file is absent, `record-run.sh`
-prints one skip line and exits 0. It does not create a token. Set
-`ACTIONS_RUN_LIST_TELEMETRY=0` to skip telemetry from `local-ci.sh`.
+With Node 22.13+ and dependencies installed, the script writes to
+`runs.sqlite` in this instance’s data directory. It works without a
+server or token. The first open imports valid rows from `runs.jsonl`
+once. The source file remains intact. Each writer locks before reading
+and merging a run. The server checks for external commits every second.
+A missing writer or rejected write prints a diagnostic and leaves CI
+unchanged. For a strict exit code, pipe JSON to
+`bun run --filter actions-run-list record -- -` from the repo root.
 
-`ACTIONS_RUN_LIST_URL` overrides the POST URL. `ACTIONS_RUN_LIST_TOKEN`
-or `ACTIONS_RUN_LIST_TOKEN_FILE` overrides the credential lookup.
+Set `ACTIONS_RUN_LIST_URL` to use authenticated HTTP instead. In that
+mode `ACTIONS_RUN_LIST_TOKEN` or `ACTIONS_RUN_LIST_TOKEN_FILE` overrides
+credential lookup. An unavailable listener can miss those updates.
+`ACTIONS_RUN_LIST_TELEMETRY=0` skips recording from `local-ci.sh`.
 
 ## Checks
 

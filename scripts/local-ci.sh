@@ -4,8 +4,8 @@
 # Runs the same checks as .github/workflows/ci.yml. Hosted GitHub Actions
 # remains the merge gate. This script does not post a commit status.
 #
-# Telemetry to the loopback actions-run list is best-effort. A missing
-# token, a down server, or a failing recorder does not change the exit
+# Telemetry to the local actions-run list is best-effort. A
+# missing or failing recorder does not change the exit
 # code. Set ACTIONS_RUN_LIST_TELEMETRY=0 to skip telemetry.
 #
 # LOCAL_CI_CHECK_COMMAND and LOCAL_CI_RECORD_SH let tests prove that exit
@@ -14,6 +14,13 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
+
+# Bound each Jest pool. Never run independent CI steps out of order.
+workers="${LOCAL_CI_WORKERS:-2}"
+case "$workers" in
+  1|2|3|4) ;;
+  *) echo "LOCAL_CI_WORKERS must be an integer from 1 to 4" >&2; exit 2 ;;
+esac
 
 iso_now() {
   node -e 'process.stdout.write(new Date().toISOString())'
@@ -176,15 +183,15 @@ else
   run_check team-setup-typecheck "team-setup typecheck" \
     in_dir team-setup bun run typecheck
   run_check team-setup-test "team-setup test" \
-    in_dir team-setup bun run test:coverage
+    in_dir team-setup bun run test:coverage --maxWorkers="$workers"
   run_check sdlc-workflow-typecheck "sdlc-workflow typecheck" \
     in_dir sdlc-workflow bun run typecheck
   run_check sdlc-workflow-test "sdlc-workflow test" \
-    in_dir sdlc-workflow bun run test:coverage
+    in_dir sdlc-workflow bun run test:coverage --maxWorkers="$workers"
   run_check actions-run-list-typecheck "actions-run-list typecheck" \
     in_dir actions-run-list bun run typecheck
   run_check actions-run-list-test "actions-run-list test" \
-    in_dir actions-run-list bun run test:coverage
+    in_dir actions-run-list bun run test:coverage --maxWorkers="$workers"
 fi
 
 emit_state completed success ""
