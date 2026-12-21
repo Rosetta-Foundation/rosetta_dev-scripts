@@ -1,7 +1,8 @@
-# Rosetta — Agent instructions (Cursor + Claude Code)
+# Rosetta — Agent instructions (Cursor + Claude Code + Codex)
 
-This **Rosetta** workspace is set up for **both** Cursor Agent/CLI and Claude
-Code, using Chronicle as the engineering memory methodology.
+This **Rosetta** workspace is set up for Cursor Agent/CLI, Claude Code, and
+Codex, using Chronicle as the engineering memory methodology. From the
+workspace root, `./rosetta` hosts the session and the Bridge.
 
 ## Canonical brief
 
@@ -16,7 +17,8 @@ current-state checkpoint (path in that charter).
 ## Bridge discovery
 
 For engineering sessions, follow **Rosetta Bridge in a fresh session** in
-`CLAUDE.md`. Look for `rosetta_bridge` and use the read-only `get_bridge_info`
+`CLAUDE.md`. Start from the workspace root with `./rosetta` when using the
+launcher. Look for `rosetta_bridge` and use the read-only `get_bridge_info`
 before delegating. Tools and account routing are session-specific. No private
 history or paid worker probe is needed.
 Check `~/.config/rosetta/bridge-delegation.json` for standing delegation
@@ -48,7 +50,9 @@ agent "summarize the Rosetta repos in this workspace"
 
 **Claude Code:** open this folder in Claude Code as usual.
 
-You need **at least one** of Cursor Agent/CLI or Claude Code to contribute with
+**Codex:** from the workspace root, run `./rosetta` or start Codex in this folder.
+
+You need **at least one** of Cursor Agent/CLI, Claude Code, or Codex to contribute with
 AI assistance. Git hooks and Conventional Commits apply regardless of agent.
 
 ## Optional personal agent profile

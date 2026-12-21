@@ -25,7 +25,7 @@ jobs:
 
       - name: Test idle approval gates
         working-directory: team-setup/scripts
-        run: python3 -m unittest test_idle_approval
+        run: python3 -m unittest test_idle_approval test_bootstrap_workspace
 
       - name: Typecheck team-setup
         run: cd team-setup && bun run typecheck

@@ -6,13 +6,15 @@ is the guide. Engine repos (`rosetta_*`) live under
 repos, when present, live in the consumer's own GitHub org and are listed only
 in that consumer's workspace config — never hardcoded upstream.
 
-Agent tooling is dual-compatible: **Claude Code** and **Cursor Agent / CLI**.
-See `AGENTS.md` for the Cursor-oriented map; this file is the shared brief both
-tools load.
+Agent tooling is compatible with **Claude Code**, **Cursor Agent / CLI**, and
+**Codex**. See `AGENTS.md` for the Cursor-oriented map; this file is the shared
+brief those tools load. From the workspace root, `./rosetta` hosts the session
+and the Bridge.
 
 ## Rosetta Bridge in a fresh session
 
-For engineering work, check the current session's tools for `rosetta_bridge`.
+For engineering work, start from the workspace root with `./rosetta` when using
+the launcher, then check the current session's tools for `rosetta_bridge`.
 If available, call the read-only `get_bridge_info` before choosing workers.
 It reports launch configuration. A connected Bridge alone says nothing
 about jobs run, authentication or remaining allowance. Never send a probe
@@ -133,22 +135,26 @@ Always use `bun` over `npm`/`yarn` (`bun install`, `bun run <script>`).
 
 ## Environment Setup
 
-- Node v20+ (check `.nvmrc` in each repo) — still the runtime for CLIs, jest, and Vite
+- Node >=24.12 (check `.nvmrc` in each repo) — still the runtime for CLIs, jest, and Vite
 - Bun 1.3+ (package manager — `curl -fsSL https://bun.sh/install | bash`)
 - GitHub CLI (`gh`) authenticated
 - At least one AI agent CLI:
   - Claude Code (`claude`), and/or
-  - Cursor Agent CLI (`agent` — `curl https://cursor.com/install -fsS | bash` then `agent login`)
+  - Cursor Agent CLI (`agent` — `curl https://cursor.com/install -fsS | bash` then `agent login`), and/or
+  - Codex
 
 ## Folder Structure
 
 ```
 rosetta/
+├── rosetta                  Root launcher
+├── bridge                   Symlink to rosetta_cli/prototype/bridge
 ├── rosetta_dev-scripts/     Workspace tooling (team-setup + sdlc-workflow)
+├── rosetta_cli/             CLI
 ├── rosetta_docs/            PRDs, ADRs, foundations
 ├── rosetta_chronicle/       Memory engine
 ├── rosetta_wayfinder/       Knowledge guide
-└── rosetta_chronicle_<you>/ Personal chronicle (in your GitHub account)
+└── rosetta_chronicle_<you>/ Personal chronicle (existing private; bootstrap --personal clones it)
 ```
 
 Consumer workspaces add their own product repos beside these. Each repo has a
