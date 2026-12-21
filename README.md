@@ -32,9 +32,10 @@ same guardrails — whether they work in Claude Code, Cursor Agent, or the Curso
 
 ### What You Get
 
-**Bridge discovery** — Generated workspace instructions explain how to check
-the current MCP worker route before delegation. Setup does not install the
-Bridge, activate a worker account or send a paid request.
+**Bridge discovery** — Bootstrap installs the Bridge from the CLI prototype.
+Generated workspace instructions explain how to check
+the current MCP worker route before delegation. Setup does not activate a
+worker account or send a paid request.
 
 To opt in to routine coding delegation, set `workspace` to the absolute
 workspace root, `cursorTeamId` to the numeric Cursor team ID, and
@@ -104,7 +105,6 @@ and Cursor CLI (`.cursor/cli.json`) so agents can:
 
 - All Rosetta repos cloned into a flat workspace
 - VS Code / Cursor multi-root workspace file (`all.code-workspace`)
-- `gotor` fuzzy-navigation alias for quick repo switching
 - Root agent docs so Claude Code and Cursor understand the full landscape
 
 ### Adapting for Another Workspace
@@ -126,55 +126,74 @@ when templates change.
 
 ### Prerequisites
 
-- [GitHub CLI](https://cli.github.com/) — `brew install gh` then `gh auth login`
-- [Node.js 20+](https://github.com/nvm-sh/nvm) — `nvm install 20`
-- [Bun 1.3+](https://bun.sh/) — `curl -fsSL https://bun.sh/install | bash`
-- [fzf](https://github.com/junegunn/fzf) (optional) — `brew install fzf` (for the `gotor` alias)
-- **At least one AI agent:**
-  - [Claude Code](https://docs.anthropic.com/en/docs/claude-code), and/or
-  - [Cursor Agent CLI](https://cursor.com/docs/cli/installation):
-    ```bash
-    curl https://cursor.com/install -fsS | bash
-    # ensure ~/.local/bin is on PATH, then:
-    agent login
-    agent --version
-    ```
+- Apple developer tools and [Homebrew](https://brew.sh/)
+- [GitHub CLI](https://cli.github.com/) — `brew install gh`; run `gh auth login` only if needed (`gh auth`)
+- [Node.js 24.12+](https://nodejs.org/) — `brew install node`
+- [Bun 1.3+](https://bun.sh/) — `brew install oven-sh/bun/bun`
+- Python 3.9+ — `brew install python`
+- [fzf](https://github.com/junegunn/fzf) (optional) — `brew install fzf` (for the legacy `gotor` alias)
+- **At least one AI agent:** Codex, Claude Code, and/or Cursor Agent CLI
+
+`bootstrap.sh --install-tools` requires Apple developer tools and Homebrew and installs any of git, gh, python3, Node.js >= 24.12, and Bun >= 1.3 that are missing. If no agent is present it installs Codex. It starts interactive `gh auth login` only if needed.
 
 ### One-line bootstrap
 
-Run:
+From a fresh checkout:
 
 ```bash
-bash <(gh api repos/Rosetta-Foundation/rosetta_dev-scripts/contents/bootstrap.sh -q '.content' | base64 -d)
+bash bootstrap.sh --install-tools
 ```
 
-That's it. The script will:
+Before `gh` exists:
 
-1. Clone this repo into `~/projects/rosetta/rosetta_dev-scripts`
-2. Install dependencies
-3. Create the workspace directory structure
-4. Lay down Claude Code + Cursor agent config (`CLAUDE.md`, `AGENTS.md`, `.claude/`, `.cursor/`)
-5. Generate `all.code-workspace` (open in VS Code or Cursor)
-6. Print the `gotor` shell alias to add to your `~/.zshrc`
+```bash
+curl -fsSL -o bootstrap.sh https://raw.githubusercontent.com/Rosetta-Foundation/rosetta_dev-scripts/main/bootstrap.sh && bash bootstrap.sh --install-tools
+```
 
-> The bootstrap runs setup with `--skip-clone`, so it scaffolds structure + config. Run
-> `bun run dev -- setup` afterward (without `--skip-clone`) to clone the
-> Rosetta repos and wire Chronicle session hooks for Claude Code and Cursor.
+- `bootstrap.sh [DEST] [--install-tools] [--personal] [--org ORG]` clones this repo into `DEST/rosetta_dev-scripts` (default `~/projects/rosetta`), then runs `team-setup/scripts/bootstrap_workspace.py`.
+- The Python bootstrap clones the flat repos from `team-setup/src/config/shared.json` on their default branches, which are not pinned, always including `Rosetta-Foundation/rosetta_cli`.
+- It installs Bun dependencies from a frozen `bun.lock` only, builds the CLI and Bridge, stages `update-config` in a temporary directory, and installs only missing config files.
+- It copies `./rosetta` launcher files to the workspace root and checks `./rosetta hosts`.
+- Local exclusions include credentials, personal profiles, private handoffs, sign-ins, background jobs, delegation preference, and uncommitted state.
+- It does not pull existing clones.
+- `--personal` clones an existing private Chronicle only.
+- `--org ORG` clones this repo from a fork.
+
+New Mac bootstrap from this repo:
+
+```bash
+bash bootstrap.sh --install-tools
+```
+
+Optional `--personal` clones an existing private Chronicle:
+
+```bash
+bash bootstrap.sh --install-tools --personal
+```
+
+From a checkout already inside the destination:
+
+```bash
+bash ~/projects/rosetta/rosetta_dev-scripts/bootstrap.sh ~/projects/rosetta
+```
 
 To use a custom destination instead of `~/projects/rosetta`:
 
 ```bash
-bash <(gh api repos/Rosetta-Foundation/rosetta_dev-scripts/contents/bootstrap.sh -q '.content' | base64 -d) ~/work/rosetta
+curl -fsSL -o bootstrap.sh https://raw.githubusercontent.com/Rosetta-Foundation/rosetta_dev-scripts/main/bootstrap.sh && bash bootstrap.sh ~/work/rosetta
 ```
+
+> Legacy `bun run dev -- setup` in `team-setup/` also clones repos and overwrites configs, and can create a personal Chronicle and register hooks, in addition to the `gotor` alias. Bootstrap never prints the alias or installs hooks. New Mac bootstrap is the one-line command above.
 
 ### After bootstrap
 
-Add the printed `gotor` alias to your `~/.zshrc`, then:
+Optional manual preview:
 
 ```bash
-source ~/.zshrc
-gotor   # fuzzy-navigate to any Rosetta repo
+./rosetta chat --host codex --dry-run
 ```
+
+If you want the `gotor` alias, run `bun run dev -- shell-alias` in `team-setup/` if desired.
 
 **Cursor:** open `~/projects/rosetta/all.code-workspace` (or the folder) → Agent (`Cmd+I`), or from
 the root run `agent`.
@@ -205,7 +224,7 @@ Once bootstrapped, all commands run from inside `rosetta_dev-scripts/team-setup/
 
 ### `setup`
 
-Full workspace bootstrap (what `bootstrap.sh` calls internally).
+Legacy command that also clones repos, overwrites configs, can create a personal Chronicle, and registers hooks, in addition to the `gotor` alias. Bootstrap never prints the alias or installs hooks. New Mac bootstrap uses `bootstrap.sh`.
 
 ```bash
 bun run dev -- setup
@@ -262,25 +281,29 @@ bun run dev -- shell-alias
 ├── .claude/                     (Claude settings, commands, rules, skills)
 ├── .cursor/                     (Cursor cli.json, skills/, mirrored rules)
 ├── all.code-workspace           (generated — open in VS Code or Cursor)
+├── rosetta                      (root launcher)
+├── bridge                       (symlink to rosetta_cli/prototype/bridge)
 ├── rosetta_dev-scripts/         (this repo)
+├── rosetta_cli/                 (cloned — CLI)
 ├── rosetta_docs/                (cloned — PRDs, ADRs, docs, shared assets)
 ├── rosetta_chronicle/           (cloned — memory engine)
 ├── rosetta_wayfinder/           (cloned — knowledge guide)
-└── rosetta_chronicle_<you>/     (clone, or symlink to an existing personal ledger)
+└── rosetta_chronicle_<you>/     (bootstrap --personal clones an existing private ledger)
 ```
 
-All workspace repos — `rosetta_dev-scripts`, `rosetta_docs`, `rosetta_chronicle`, and
-`rosetta_wayfinder` — are configured as `flatRepos` in `team-setup/src/config/shared.json` and cloned
-side by side at the workspace root. Cross-cutting artifacts (PRDs, ADRs, vision, shared assets) live
+All workspace repos — `rosetta_dev-scripts`, `rosetta_cli`, `rosetta_docs`, `rosetta_chronicle`, and
+`rosetta_wayfinder` — are cloned side by side at the workspace root. Shared clones are configured as
+`flatRepos` in `team-setup/src/config/shared.json`; bootstrap also clones `rosetta_cli`. Cross-cutting artifacts (PRDs, ADRs, vision, shared assets) live
 in the versioned **`rosetta_docs`** repo. `tracks/default.json` no longer defines any doc `projects`.
 
 ### Personal Chronicle
 
-Setup also provisions a **private, per-person Chronicle repository** under the **user's own GitHub
+Only legacy setup provisions a **private, per-person Chronicle repository** under the **user's own GitHub
 account**, named from the login of the currently authenticated `gh` user (e.g.
 `example-user/rosetta_chronicle_example-user`). It is created **private**, so only the owner can
 see it, reflecting the platform value _"private by default, shared by intention"_ (see
 `rosetta_docs/docs/FOUNDATIONS.md` and `rosetta_docs/architecture/ADR-0002`).
+Bootstrap `--personal` only clones an existing private ledger; it does not create one.
 
 The personal chronicle belongs to the person, not the org: your memory must survive leaving any
 organization (ADR-0005's exit test). This also makes onboarding non-engineers simple — create or
