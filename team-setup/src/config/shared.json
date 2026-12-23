@@ -27,6 +27,11 @@
       "name": "rosetta_cli",
       "ghRepo": "rosetta_cli",
       "label": "CLI — Launcher, Bridge and workspace host"
+    },
+    {
+      "name": "rosetta_ready_room",
+      "ghRepo": "rosetta_ready_room",
+      "label": "Ready Room — Conversations with optional AI assistants"
     }
   ],
   "personalChronicle": {

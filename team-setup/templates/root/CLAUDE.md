@@ -154,6 +154,7 @@ rosetta/
 ├── rosetta_docs/            PRDs, ADRs, foundations
 ├── rosetta_chronicle/       Memory engine
 ├── rosetta_wayfinder/       Knowledge guide
+├── rosetta_ready_room/      Conversation app with optional AI assistants
 └── rosetta_chronicle_<you>/ Personal chronicle (existing private; bootstrap --personal clones it)
 ```
 
