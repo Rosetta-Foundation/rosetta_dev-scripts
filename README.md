@@ -69,7 +69,7 @@ Build TUI. Team setup ships no profile and preserves yours on `update-config`.
 - Both cycles run in parallel after every push
 
 **Enforced commit conventions** — Conventional Commits via husky `commit-msg` in **every**
-Rosetta repo (`rosetta_docs`, `rosetta_dev-scripts`, `rosetta_chronicle`, `rosetta_wayfinder`):
+Rosetta repo listed in the [directory structure](#directory-structure-after-setup).
 
 - Automatic ticket scope extraction from branch names (e.g. `f/PROJ-123-foo` produces `feat(PROJ-123): ...`)
 - Consistent types: `feat`, `fix`, `chore`, `docs`, `refactor`, `perf`, `test`, `build`, `ci`, `revert`
@@ -292,12 +292,16 @@ bun run dev -- shell-alias
 ├── rosetta_docs/                (cloned — PRDs, ADRs, docs, shared assets)
 ├── rosetta_chronicle/           (cloned — memory engine)
 ├── rosetta_wayfinder/           (cloned — knowledge guide)
+├── rosetta_ready_room/          (cloned — conversation app with optional AI assistants)
 └── rosetta_chronicle_<you>/     (bootstrap --personal clones an existing private ledger)
 ```
 
-All workspace repos — `rosetta_dev-scripts`, `rosetta_cli`, `rosetta_docs`, `rosetta_chronicle`, and
-`rosetta_wayfinder` — are cloned side by side at the workspace root. Shared clones are configured as
-`flatRepos` in `team-setup/src/config/shared.json`; bootstrap also clones `rosetta_cli`. Cross-cutting artifacts (PRDs, ADRs, vision, shared assets) live
+The shared repositories in `team-setup/src/config/shared.json` under `flatRepos` are cloned
+side by side at the workspace root. [Ready Room](https://github.com/Rosetta-Foundation/rosetta_ready_room)
+includes the application and sandbox infrastructure. Cloning it does not start a session,
+connect an assistant or deploy cloud resources.
+
+Cross-cutting artifacts (PRDs, ADRs, vision, shared assets) live
 in the versioned **`rosetta_docs`** repo. `tracks/default.json` no longer defines any doc `projects`.
 
 ### Personal Chronicle
