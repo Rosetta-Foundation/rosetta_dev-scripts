@@ -187,6 +187,31 @@ describe('ReviewerGateService (T-05)', () => {
       expect(verdict.checklistFindings).toHaveLength(2);
     });
 
+    it('blocks mandatory failures even without a rationale', async () => {
+      loadAtRef.mockReturnValue(CHECKLIST);
+      generateJson.mockResolvedValue({
+        decision: 'concur',
+        reasons: [],
+        checklistFindings: [
+          {
+            itemIndex: 1,
+            item: 'Every new HSR class has TSDoc',
+            outcome: 'fail'
+          },
+          {
+            itemIndex: 2,
+            item: 'Prefer readability over cleverness',
+            outcome: 'pass'
+          }
+        ]
+      });
+      const verdict = await gate.review(INPUT);
+      expect(verdict.outcome).toBe('breach');
+      expect(verdict.reasons).toEqual([
+        'mandatory checklist item failed: Every new HSR class has TSDoc'
+      ]);
+    });
+
     it('propagates a malformed checklist as a named error, not a silent pass-through', async () => {
       loadAtRef.mockImplementation(() => {
         throw Object.assign(new Error('no checkbox items'), {

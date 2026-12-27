@@ -152,6 +152,32 @@ describe('CiGateService (P3 T-03 live monitor + bounded fix cycle)', () => {
     gate = container.get<ICiGateService>(WORKFLOW_TOKENS.CiGateService);
   });
 
+  it('accepts green evidence immediately with production timing defaults', async () => {
+    checkRuns.mockReturnValue(green);
+    const verdict = await gate.monitor(
+      input({
+        pollIntervalMs: undefined,
+        timeoutMs: undefined,
+        checksAppearTimeoutMs: undefined,
+        checksAppearPollIntervalMs: undefined
+      })
+    );
+    expect(verdict.outcome).toBe('pass');
+    expect(checkRuns).toHaveBeenCalledTimes(1);
+    expect(agentRun).not.toHaveBeenCalled();
+  });
+
+  it('preserves non-Error dispatch failures and never pushes an unverified fix', async () => {
+    checkRuns.mockReturnValue(red);
+    agentRun.mockRejectedValue('dispatcher unavailable');
+    const verdict = await gate.monitor(input());
+    expect(verdict.transcript).toContain(
+      'fix agent dispatch failed: dispatcher unavailable'
+    );
+    expect(verdict.outcome).toBe('breach');
+    expect(push).not.toHaveBeenCalled();
+  });
+
   it('blocks honestly when the commit still has no CI results after the appear window', async () => {
     checkRuns.mockReturnValue(null);
 

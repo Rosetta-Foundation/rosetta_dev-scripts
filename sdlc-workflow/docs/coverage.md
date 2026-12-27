@@ -26,7 +26,7 @@ The command does not grant approval or change branch protection.
 1. Pin a reviewed revision of the tooling repository outside the project.
    Install with `bun install --frozen-lockfile` at its root. In
    `sdlc-workflow` run `bun run build`.
-2. Commit a policy like the one below. Review production roots, exclusions,
+2. Commit a [version 1 policy](coverage.schema.json) like the one below. Review production roots, exclusions,
    critical paths, and floors with the feature. All paths are repository
    relative with forward slashes. Globs use Node's POSIX `matchesGlob`.
    Supply a nonempty explanation on every exclusion. Every critical pattern
@@ -53,10 +53,13 @@ The command does not grant approval or change branch protection.
       "production": ["src/**/*.ts"],
       "critical": ["src/rules/**/*.ts"],
       "exclude": [
-        {"pattern": "src/**/*.test.ts", "reason": "Unit fixtures and test cases"}
+        {
+          "pattern": "src/**/*.test.ts",
+          "reason": "Unit fixtures and test cases"
+        }
       ],
       "report": "coverage/coverage-final.json",
-      "minimum": {"overall": 85, "critical": 95, "changed": 90}
+      "minimum": { "overall": 85, "critical": 95, "changed": 90 }
     }
   ]
 }
@@ -87,11 +90,11 @@ reported every executable point within a file.
 ```json
 {
   "src/rules/example.ts": {
-    "statements": [{"line": 2, "hits": 1}],
-    "functions": [{"line": 1, "hits": 1}],
+    "statements": [{ "line": 2, "hits": 1 }],
+    "functions": [{ "line": 1, "hits": 1 }],
     "branches": [
-      {"line": 2, "decision": 2, "hits": 1},
-      {"line": 3, "decision": 2, "hits": 0}
+      { "line": 2, "decision": 2, "hits": 1 },
+      { "line": 3, "decision": 2, "hits": 0 }
     ]
   }
 }

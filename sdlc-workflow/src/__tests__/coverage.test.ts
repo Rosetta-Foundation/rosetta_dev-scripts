@@ -212,6 +212,17 @@ describe('coverage command with two clean Git revisions', () => {
     expect(result.changed).toEqual(emptyCounts());
     expect(result.failures).toEqual([]);
   });
+  test('identifies omissions at the base revision', () => {
+    const path = join(baseline, 'hits.json');
+    write(path, { 'src/a.ts': file });
+    try {
+      expect(() => service.evaluate(input)).toThrow(
+        'Missing coverage for src/old.ts at ' + input.base
+      );
+    } finally {
+      write(path, { 'src/a.ts': file, 'src/old.ts': file });
+    }
+  });
   test('fails on unreported modules, malformed reports, unsafe paths or wrong revisions', () => {
     expect(() => service.evaluate({ ...input, head: input.base })).toThrow(
       'revision'

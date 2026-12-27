@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Rosetta unit coverage contract",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "suites"],
+  "properties": {
+    "version": { "const": 1 },
+    "suites": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/suite" }
+    }
+  },
+  "$defs": {
+    "text": { "type": "string", "pattern": "\\S" },
+    "relative": {
+      "type": "string",
+      "pattern": "^(?![!/]|[A-Za-z]:|.*(?:^|/)\\.{1,2}(?:/|$)|.*//)(?=.*\\S)[^\\\\\\u0000]+$"
+    },
+    "patterns": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/relative" }
+    },
+    "floor": { "type": "integer", "minimum": 0, "maximum": 100 },
+    "suite": {
+      "type": "object",
+      "required": [
+        "name",
+        "production",
+        "critical",
+        "exclude",
+        "report",
+        "minimum"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/text",
+          "description": "Unique within this contract. The reader also checks name uniqueness."
+        },
+        "production": { "$ref": "#/$defs/patterns" },
+        "critical": { "$ref": "#/$defs/patterns" },
+        "report": { "$ref": "#/$defs/relative" },
+        "exclude": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["pattern", "reason"],
+            "properties": {
+              "pattern": { "$ref": "#/$defs/relative" },
+              "reason": { "$ref": "#/$defs/text" }
+            }
+          }
+        },
+        "minimum": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["overall", "critical", "changed"],
+          "properties": {
+            "overall": { "$ref": "#/$defs/floor" },
+            "critical": { "$ref": "#/$defs/floor" },
+            "changed": { "$ref": "#/$defs/floor" }
+          }
+        }
+      }
+    }
+  }
+}
