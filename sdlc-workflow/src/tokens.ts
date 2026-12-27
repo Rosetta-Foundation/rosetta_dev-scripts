@@ -1,4 +1,7 @@
 export const WORKFLOW_TOKENS = {
+  CoverageRepository: Symbol.for('CoverageRepository'),
+  CoverageService: Symbol.for('CoverageService'),
+  CoverageHandler: Symbol.for('CoverageHandler'),
   ModelRepository: Symbol.for('ModelRepository'),
   InferenceRepository: Symbol.for('InferenceRepository'),
   PrdRepository: Symbol.for('PrdRepository'),

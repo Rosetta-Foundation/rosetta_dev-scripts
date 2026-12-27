@@ -811,3 +811,12 @@ bun run test:coverage   # jest via @swc/jest; 90% global thresholds
 
 Repo CI runs this suite on every PR (`.github/workflows/ci.yml`), alongside
 `team-setup`.
+
+## Unit coverage
+
+[Coverage verification](docs/coverage.md) is an opt-in, deterministic CI check.
+Supply two measured Git roots and full commit IDs to `sdlc-workflow coverage`.
+The repository declares its own floors and file selection in
+[`.sdlc/coverage.json`](../.sdlc/coverage.json). A breach or incomplete
+report exits nonzero. Run it inside a required job before approving a merge.
+The tooling repository runs it inside `test` for every PR, including stacked PRs.
