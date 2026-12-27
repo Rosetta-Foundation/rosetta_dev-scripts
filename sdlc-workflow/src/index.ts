@@ -1,5 +1,11 @@
 #!/usr/bin/env node
 import 'reflect-metadata';
+import {
+  CoverageRepository,
+  ICoverageRepository
+} from './repositories/coverage.repository';
+import { CoverageService, ICoverageService } from './services/coverage.service';
+import { CoverageHandler, ICoverageHandler } from './handlers/coverage.handler';
 import { Container } from 'inversify';
 import { readFileSync } from 'fs';
 import path from 'path';
@@ -393,7 +399,53 @@ container
 container.bind<IDropService>(WORKFLOW_TOKENS.DropService).to(DropService);
 container.bind<IDropHandler>(WORKFLOW_TOKENS.DropHandler).to(DropHandler);
 
+container
+  .bind<ICoverageRepository>(WORKFLOW_TOKENS.CoverageRepository)
+  .to(CoverageRepository);
+container
+  .bind<ICoverageService>(WORKFLOW_TOKENS.CoverageService)
+  .to(CoverageService);
+container
+  .bind<ICoverageHandler>(WORKFLOW_TOKENS.CoverageHandler)
+  .to(CoverageHandler);
+
 yargs(hideBin(process.argv))
+  .command(
+    'coverage',
+    'Check unit coverage at two measured revisions against .sdlc/coverage.json',
+    y =>
+      y
+        .option('repo', {
+          type: 'string',
+          demandOption: true,
+          describe: 'Head repository root'
+        })
+        .option('baseline', {
+          type: 'string',
+          demandOption: true,
+          describe: 'Separate merge-base checkout root'
+        })
+        .option('base', {
+          type: 'string',
+          demandOption: true,
+          describe: 'Full merge-base SHA'
+        })
+        .option('head', {
+          type: 'string',
+          demandOption: true,
+          describe: 'Full head SHA'
+        }),
+    argv => {
+      process.exitCode = container
+        .get<ICoverageHandler>(WORKFLOW_TOKENS.CoverageHandler)
+        .run({
+          repo: path.resolve(argv.repo),
+          baseline: path.resolve(argv.baseline),
+          base: argv.base,
+          head: argv.head
+        });
+    }
+  )
   .command(
     'prd-lint',
     'Validate a PRD parses cleanly against TEMPLATE.md, with no LLM call and no --repo required',

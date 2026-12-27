@@ -692,3 +692,43 @@ export class WorkflowError extends Error {
     this.name = 'WorkflowError';
   }
 }
+
+/** Both checkouts must have unit reports for the indicated revisions. */
+export interface CoverageInput {
+  repo: string;
+  baseline: string;
+  base: string;
+  head: string;
+}
+export type CoverageMetric = 'statements' | 'functions' | 'branches' | 'lines';
+export type CoverageScope = 'overall' | 'critical' | 'changed';
+export type CoverageCounts = Record<
+  CoverageMetric,
+  { covered: number; total: number }
+>;
+export interface CoverageSuite {
+  name: string;
+  report: string;
+  production: string[];
+  critical: string[];
+  exclude: { pattern: string; reason: string }[];
+  minimum: Record<CoverageScope, number>;
+}
+export interface CoverageResult {
+  suite: string;
+  baseline: CoverageCounts;
+  overall: CoverageCounts;
+  critical: CoverageCounts;
+  changed: CoverageCounts;
+  failures: string[];
+}
+export interface CoverageFile {
+  statements: CoveragePoint[];
+  functions: CoveragePoint[];
+  branches: CoveragePoint[];
+}
+export interface CoveragePoint {
+  line: number;
+  hits: number;
+  decision?: number;
+}

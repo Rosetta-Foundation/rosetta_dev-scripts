@@ -32,6 +32,8 @@ same guardrails — whether they work in Claude Code, Cursor Agent, or the Curso
 
 ### What You Get
 
+- [Unit coverage verification](sdlc-workflow/docs/coverage.md) checks production files, critical paths, changed code and regressions against the merge base.
+
 **Bridge discovery** — Bootstrap installs the Bridge from the CLI prototype.
 Generated workspace instructions explain how to check
 the current MCP worker route before delegation. Setup does not activate a
@@ -223,6 +225,8 @@ is best-effort and does not change that exit code. Start the list with
 prints. `ACTIONS_RUN_LIST_TELEMETRY=0` skips telemetry.
 
 ## Commands
+
+Run `bash scripts/verify-coverage.sh origin/main HEAD` from this repository after committing your changes. See [coverage](sdlc-workflow/docs/coverage.md) for the portable `sdlc-workflow coverage` command.
 
 Once bootstrapped, all commands run from inside `rosetta_dev-scripts/team-setup/`:
 

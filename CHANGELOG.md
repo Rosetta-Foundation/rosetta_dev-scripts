@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **sdlc-workflow:** add opt-in unit coverage verification with a versioned
+  repository policy. The required test job checks four tooling packages
+  at the PR head and merge base and publishes counts per scope.
+
 - **team-setup:** local Addi merge when `addi-merge-on-approve` is explicitly
   disabled (`disabled_manually`, `disabled_inactivity`, `disabled_fork`). An
   active workflow with `ADDI_MERGE_ON_APPROVE=true` still defers to GHA. The

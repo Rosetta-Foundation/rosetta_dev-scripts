@@ -5,11 +5,17 @@ name: CI
 on:
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
 
       # Node is still the runtime for jest; Bun is the package manager.
       - uses: actions/setup-node@v4
@@ -44,3 +50,18 @@ jobs:
 
       - name: Run actions-run-list tests with coverage
         run: cd actions-run-list && bun run test:coverage
+
+      - name: Enforce unit coverage at the PR head against the merge base
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -eo pipefail
+          bash scripts/verify-coverage.sh "$BASE_SHA" "$HEAD_SHA" | tee "$RUNNER_TEMP/unit-coverage.json"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: unit-coverage
+          path: ${{ runner.temp }}/unit-coverage.json
+          if-no-files-found: warn

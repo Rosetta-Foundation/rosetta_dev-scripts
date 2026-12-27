@@ -1,0 +1,132 @@
+{
+  "version": 1,
+  "suites": [
+    {
+      "name": "sdlc-workflow",
+      "report": "sdlc-workflow/coverage/coverage-final.json",
+      "production": ["sdlc-workflow/src/**/*.{ts,tsx,js,mjs,cjs,mts,cts}"],
+      "critical": [
+        "sdlc-workflow/src/services/{envelope,ci,reviewer}-gate.service.ts",
+        "sdlc-workflow/src/handlers/coverage.handler.ts",
+        "sdlc-workflow/src/repositories/coverage.repository.ts",
+        "sdlc-workflow/src/services/coverage.service.ts",
+        "sdlc-workflow/src/utils/coverage.ts"
+      ],
+      "exclude": [
+        {
+          "pattern": "sdlc-workflow/src/**/__tests__/**",
+          "reason": "Unit harness and synthetic fixtures"
+        },
+        {
+          "pattern": "sdlc-workflow/src/index.ts",
+          "reason": "Executable entry point measured separately by command smoke tests"
+        },
+        {
+          "pattern": "sdlc-workflow/src/repositories/model.repository.ts",
+          "reason": "Type declarations erased during compilation"
+        }
+      ],
+      "minimum": {
+        "overall": 90,
+        "critical": 95,
+        "changed": 90
+      }
+    },
+    {
+      "name": "team-setup",
+      "report": "team-setup/coverage/coverage-final.json",
+      "production": ["team-setup/src/**/*.{ts,tsx,js,mjs,cjs,mts,cts}"],
+      "critical": [
+        "team-setup/src/services/{clone,install,structure,verify}.service.ts"
+      ],
+      "exclude": [
+        {
+          "pattern": "team-setup/src/**/__tests__/**",
+          "reason": "Unit harness and synthetic fixtures"
+        },
+        {
+          "pattern": "team-setup/src/index.ts",
+          "reason": "Executable entry point measured separately by command smoke tests"
+        },
+        {
+          "pattern": "team-setup/src/types/index.ts",
+          "reason": "Type declarations erased during compilation"
+        }
+      ],
+      "minimum": {
+        "overall": 85,
+        "critical": 95,
+        "changed": 90
+      }
+    },
+    {
+      "name": "actions-run-list",
+      "report": "actions-run-list/coverage/coverage-final.json",
+      "production": ["actions-run-list/src/**/*.{ts,tsx,js,mjs,cjs,mts,cts}"],
+      "critical": [
+        "actions-run-list/src/utils/{extract-token,escape-html,dispatch-http}.ts",
+        "actions-run-list/src/handlers/run.handler.ts"
+      ],
+      "exclude": [
+        {
+          "pattern": "actions-run-list/src/**/__tests__/**",
+          "reason": "Unit harness and synthetic fixtures"
+        },
+        {
+          "pattern": "actions-run-list/src/index.ts",
+          "reason": "Executable entry point measured separately by command smoke tests"
+        },
+        {
+          "pattern": "actions-run-list/src/types.ts",
+          "reason": "Type declarations erased during compilation"
+        },
+        {
+          "pattern": "actions-run-list/src/{composition,cli,lambda,print-client-env}.ts",
+          "reason": "Dependency wiring and platform-specific entry points tested separately"
+        },
+        {
+          "pattern": "actions-run-list/src/repositories/node-process.repository.ts",
+          "reason": "Operator process adapter launches a real local process. Covered outside unit tests."
+        }
+      ],
+      "minimum": {
+        "overall": 90,
+        "critical": 95,
+        "changed": 90
+      }
+    },
+    {
+      "name": "team-setup/addi-merge-webhook",
+      "report": "team-setup/addi-merge-webhook/coverage/coverage-final.json",
+      "production": [
+        "team-setup/addi-merge-webhook/src/**/*.{ts,tsx,js,mjs,cjs,mts,cts}"
+      ],
+      "critical": [
+        "team-setup/addi-merge-webhook/src/utils/{verify-signature,parse-tenant-path}.ts"
+      ],
+      "exclude": [
+        {
+          "pattern": "team-setup/addi-merge-webhook/src/**/__tests__/**",
+          "reason": "Unit harness and synthetic fixtures"
+        },
+        {
+          "pattern": "team-setup/addi-merge-webhook/src/index.ts",
+          "reason": "Executable entry point measured separately by command smoke tests"
+        },
+        {
+          "pattern": "team-setup/addi-merge-webhook/src/types.ts",
+          "reason": "Type declarations erased during compilation"
+        },
+        {
+          "pattern": "team-setup/addi-merge-webhook/src/{composition,lambda}.ts",
+          "reason": "Dependency wiring and platform-specific entry points tested separately"
+        }
+      ],
+      "minimum": {
+        "overall": 90,
+        "critical": 95,
+        "changed": 90
+      }
+    }
+  ]
+}
