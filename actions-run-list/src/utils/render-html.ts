@@ -1,3 +1,4 @@
+import { dashboard } from './dashboard.generated.js';
 import type { IRunJobView, IRunView, IStackProgressEvent } from '../types.js';
 import { escapeHtml } from './escape-html.js';
 import { formatDuration, formatEta } from './format-duration.js';
@@ -184,7 +185,9 @@ const renderRun = (run: IRunView): string => {
 };
 
 const CSS = `
-:root{--bg:#0d1117;--bg-muted:#161b22;--bg-inset:#010409;--fg:#e6edf3;--muted:#9198a1;--border:#30363d;--accent:#58a6ff;--success:#3fb950;--danger:#f85149;--attention:#d29922;--queued:#6e7681}
+:root{color-scheme:dark;--bg:#0d1117;--bg-muted:#161b22;--bg-inset:#010409;--fg:#e6edf3;--muted:#9198a1;--border:#30363d;--accent:#58a6ff;--success:#3fb950;--danger:#f85149;--attention:#d29922;--queued:#6e7681}
+:root[data-ri-theme="daylight"]{color-scheme:light;--bg:#fff;--bg-muted:#f6f8fa;--bg-inset:#eef2f6;--fg:#1f2328;--muted:#495661;--border:#c6cdd5;--accent:#075bb5;--success:#116329;--danger:#a40e26;--attention:#7d4e00;--queued:#59636e}
+#theme{float:right;margin:0 0 .4rem .5rem;color:inherit;background:var(--bg);border:1px solid var(--border);border-radius:6px;font:inherit;padding:.45rem}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 -apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif}
 a{color:var(--accent);text-decoration:none}
@@ -219,44 +222,6 @@ time.local-start{color:var(--muted)}
 .empty{color:var(--muted)}
 .repo-group{margin:0 0 1.25rem}
 .repo-group h2{margin:0 0 .4rem;font-size:13px;font-weight:600}
-`;
-
-const JS = `
-const stamp=root=>{
-  const fmt=new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',hour12:true});
-  root.querySelectorAll('time.local-start').forEach(el=>{
-    const raw=el.getAttribute('datetime');
-    if(raw===null||raw.length===0) return;
-    const t=Date.parse(raw);
-    if(Number.isFinite(t)===true) el.textContent=fmt.format(new Date(t));
-  });
-};
-const bind=()=>{
-  stamp(document);
-  document.querySelectorAll('.run-head').forEach(btn=>{
-    btn.addEventListener('click',e=>{
-      if(e.target.closest('a')) return;
-      const run=btn.closest('.run');
-      if(run.hasAttribute('open')){run.removeAttribute('open');btn.setAttribute('aria-expanded','false')}
-      else{run.setAttribute('open','');btn.setAttribute('aria-expanded','true')}
-    });
-  });
-};
-const apply=html=>{
-  const doc=new DOMParser().parseFromString(html,'text/html');
-  const next=doc.querySelector('main');
-  const cur=document.querySelector('main');
-  if(next&&cur) cur.replaceWith(next);
-  bind();
-};
-const connect=()=>{
-  const proto=location.protocol==='https:'?'wss':'ws';
-  const socket=new WebSocket(proto+'://'+location.host+'/ws');
-  socket.onmessage=e=>apply(e.data);
-  socket.onclose=()=>setTimeout(connect,2000);
-};
-bind();
-connect();
 `;
 
 const groupRunsByRepo = (
@@ -304,11 +269,12 @@ export const renderRunListHtml = (
 </head>
 <body>
 <header>
+  <select id="theme" aria-label="Appearance"><option value="system">System</option><option value="daylight">Light</option><option value="midnight">Dark</option></select>
   <h1>Actions-run list</h1>
   <div class="sub">loopback · ${instance}grouped by repository · live /ws</div>
 </header>
 <main>${body}</main>
-<script>${JS}</script>
+<script>${dashboard}</script>
 </body>
 </html>`;
 };

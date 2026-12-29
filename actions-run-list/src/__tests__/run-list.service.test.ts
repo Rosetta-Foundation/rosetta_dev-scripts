@@ -319,7 +319,11 @@ describe('RunListService', () => {
     expect(live.publish).toHaveBeenCalledTimes(1);
     const html = live.publish.mock.calls[0]?.[0] as string;
     expect(html).toContain('abc1234');
-    expect(html).toContain("new WebSocket(proto+'://'+location.host+'/ws')");
+    expect(html).toContain(
+      "new WebSocket(proto + '://' + location.host + '/ws')"
+    );
+    expect(html).toContain('aria-label="Appearance"');
+    expect(html).toContain('prefers-color-scheme: dark');
     expect(html).not.toContain('http-equiv="refresh"');
   });
 
