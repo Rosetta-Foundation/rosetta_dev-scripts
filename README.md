@@ -86,7 +86,7 @@ and Cursor CLI (`.cursor/cli.json`) so agents can:
 - Run git, bun, node, gh CLI commands without prompting
 - Never force-push, `reset --hard`, or `rm -rf` critical paths
 
-**Shared code style rules** — TypeScript strict mode, Prettier conventions, and import hygiene applied uniformly across all repos in the workspace.
+**Shared code style rules** — [Strict TypeScript](team-setup/templates/root/.claude/rules/code-style.md) is required for application source, including browser code. The rule covers build and CI checks and documents exceptions for tools and generated assets. See the [December 2026 repository audit](team-setup/docs/typescript-audit-2026-12-28.md).
 
 **Slash commands / agent prompts out of the box:**
 

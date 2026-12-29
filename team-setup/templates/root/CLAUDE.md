@@ -161,6 +161,10 @@ rosetta/
 Consumer workspaces add their own product repos beside these. Each repo has a
 `CLAUDE.md` describing its purpose and structure.
 
+## Application language
+
+Use strict TypeScript for application code on JavaScript platforms, including browser UI. Handwritten JavaScript application source is prohibited. Build and CI must check all application sources. See [code style](.claude/rules/code-style.md) for scope, tooling and generated asset exceptions.
+
 ## Architecture — Handler / Service / Repository (MANDATORY)
 
 All TypeScript code in every Rosetta repo MUST follow the
