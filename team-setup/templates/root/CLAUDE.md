@@ -165,6 +165,12 @@ Consumer workspaces add their own product repos beside these. Each repo has a
 
 Use strict TypeScript for application code on JavaScript platforms, including browser UI. Handwritten JavaScript application source is prohibited. Build and CI must check all application sources. See [code style](.claude/rules/code-style.md) for scope, tooling and generated asset exceptions.
 
+## Web appearance
+
+Default every new or updated web interface to **System**. Follow the device's light or dark preference on first visit and while the page is open. Offer an accessible appearance control with System, Light and Dark. Institute designs use Daylight for light and Midnight for dark. Keep Harbor available as an explicit choice on surfaces that support it.
+
+See [code style](.claude/rules/code-style.md#web-appearance) for persistence and verification.
+
 ## Architecture — Handler / Service / Repository (MANDATORY)
 
 All TypeScript code in every Rosetta repo MUST follow the

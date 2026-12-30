@@ -1,0 +1,15 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "target": "ES2022",
+    "newLine": "lf",
+    "module": "ESNext",
+    "moduleDetection": "legacy",
+    "lib": ["DOM", "ES2022"],
+    "types": [],
+    "rootDir": "browser",
+    "outDir": "dist/browser",
+    "noEmitOnError": true
+  },
+  "include": ["browser/**/*.ts"]
+}

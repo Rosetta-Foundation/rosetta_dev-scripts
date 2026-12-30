@@ -15,6 +15,14 @@ Use strict TypeScript for all JavaScript-platform application code in every Rose
 - Compiler output, generated bundles and unmodified third-party assets may be JavaScript. Keep these separate from authored sources. Document the generator or upstream source and regenerate changes.
 - This rule addresses the JavaScript ecosystem. It does not require rewriting native code or other languages in TypeScript.
 
+## Web appearance
+
+Default every new or updated web interface to **System**. Follow the device's light or dark preference on first visit and while the page is open. Offer an accessible appearance control with System, Light and Dark. Institute designs use Daylight for light and Midnight for dark. Keep Harbor available as an explicit choice on surfaces that support it.
+
+- Keep the selected preference separate from the displayed palette. Respect existing valid overrides. Persist explicit choices locally per origin and remove the override when System is selected. Recover from unavailable storage or invalid values without blocking the page.
+- Use shared palette tokens and set the resolved CSS color scheme for native controls. Check text, focus, links, disabled states, form controls and narrow layouts in both modes.
+- Test first visit in each scheme, live device changes, override persistence across reload, returning to System and blocked storage. Include entry screens, embedded views and offline examples in the review.
+
 ## Formatting
 
 - Prettier: single quotes, semicolons, 2-space indent, 80 char width

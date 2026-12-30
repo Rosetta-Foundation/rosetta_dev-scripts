@@ -78,3 +78,9 @@ fails.
 The AWS Function URL entry (`lambda.ts`) stays HTTP-only. Swapping
 `IRunRepository` for another store later is a binding change, not a
 change to this boundary.
+
+### Dashboard appearance
+
+System follows device changes. Choose Light or Dark to save an override in this browser for the dashboard origin. System clears it. Incoming runs update the list without resetting the selector.
+
+Edit browser behavior in `browser/dashboard.ts`. Run `bun run build:dashboard` to regenerate `src/utils/dashboard.generated.ts` and include it in the change. The build tool `scripts/embed-dashboard.mjs` packages strict TypeScript output into the self-contained HTML report. Typecheck and build verify the generated module.

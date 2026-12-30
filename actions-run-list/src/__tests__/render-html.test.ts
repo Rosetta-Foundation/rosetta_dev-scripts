@@ -78,7 +78,7 @@ describe('renderRunListHtml', () => {
     expect(html).toContain('datetime="2026-11-29T12:00:00.000Z"');
     expect(html).toContain('datetime="2026-11-29T12:04:00.000Z"');
     expect(html).toContain('class="local-start"');
-    expect(html).toContain('hour12:true');
+    expect(html).toContain('hour12: true');
     expect(html.match(/class="local-start"/g)?.length).toBe(2);
   });
 
@@ -155,7 +155,11 @@ describe('renderRunListHtml', () => {
     expect(html).toContain('queued');
     expect(html).toContain('~1m 00s left');
     expect(html).not.toContain('http-equiv="refresh"');
-    expect(html).toContain("new WebSocket(proto+'://'+location.host+'/ws')");
+    expect(html).toContain(
+      "new WebSocket(proto + '://' + location.host + '/ws')"
+    );
+    expect(html).toContain('aria-label="Appearance"');
+    expect(html).toContain('prefers-color-scheme: dark');
     expect(html).toContain('live /ws');
   });
 
